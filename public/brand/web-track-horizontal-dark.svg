@@ -1,0 +1,15 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 410 100" fill="none">
+  <g fill="#3287F5" transform="translate(6 19) scale(0.1348) translate(-155 -282)">
+    <path fill-rule="evenodd" d="M160 282H805L868 397H605L414 742H283L155 512L223 397L160 282ZM223 397L348 623L473 397H223Z" />
+    <path d="M736 397L805 512L677 742H546L496 652L562 533L612 623L736 397Z" />
+  </g>
+
+  <line x1="115" y1="19" x2="115" y2="81" stroke="#475569" stroke-width="2" />
+
+  <g font-family="system-ui, -apple-system, 'Segoe UI', Roboto, sans-serif">
+    <text x="130" y="55" font-size="44" font-weight="800" textLength="270" lengthAdjust="spacingAndGlyphs">
+      <tspan fill="#F4F7FC">WEB </tspan><tspan fill="#3287F5">TRACK</tspan>
+    </text>
+    <text x="131" y="78" font-size="13" font-weight="600" fill="#94A3B8" textLength="268" lengthAdjust="spacing">WMSCOG MANAGEMENT SYSTEM</text>
+  </g>
+</svg>
