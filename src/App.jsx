@@ -38,8 +38,8 @@ export default function App() {
             Welcome to WEB TRACK!
           </h1>
           <p className="mt-1 text-sm text-[var(--wt-muted)]">
-            Together in Faith, United in Service
-          </p>
+  Tracking Member Attendance, Tithes, and EduLMS Progress
+</p>
 
           <dl className="mt-5 grid gap-3 text-sm sm:grid-cols-2 lg:grid-cols-4">
             <div className="rounded-xl border border-[var(--wt-border)] bg-[var(--wt-bg)] p-3.5">

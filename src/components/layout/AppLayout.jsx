@@ -179,7 +179,7 @@ export default function AppLayout({
                 className={`shrink-0 rounded-lg px-3 py-1.5 text-xs font-semibold transition ${
                   active
                     ? 'bg-[var(--wt-primary)] text-white'
-                    : 'bg-[var(--wt-card)] text-[var(--wt-muted)] border border-[var(--wt-border)]'
+                    : 'border border-[var(--wt-border)] bg-[var(--wt-card)] text-[var(--wt-muted)]'
                 }`}
               >
                 {group}
@@ -223,19 +223,21 @@ export default function AppLayout({
 
         {drawerOpen && (
           <aside className="hidden w-72 shrink-0 md:block">
-            <div className="sticky top-24 overflow-hidden rounded-2xl border border-[var(--wt-border)] bg-[#0A2348] text-white shadow-sm dark:bg-[#101B2D]">
-              <div className="flex items-center justify-between border-b border-white/10 px-4 py-4">
+            <div className="sticky top-24 overflow-hidden rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] text-[var(--wt-text)] shadow-sm transition-colors">
+              <div className="flex items-center justify-between border-b border-[var(--wt-border)] px-4 py-4">
                 <div className="flex items-center gap-3">
                   <WebTrackLogo variant="mark" size="sm" />
                   <div>
-                    <p className="text-sm font-bold tracking-wide">WEB TRACK</p>
-                    <p className="text-[11px] text-sky-200/80">WMSCOG Management</p>
+                    <p className="text-sm font-bold tracking-wide text-[var(--wt-navy)]">
+                      WEB TRACK
+                    </p>
+                    <p className="text-[11px] text-[var(--wt-muted)]">WMSCOG Management</p>
                   </div>
                 </div>
                 <button
                   type="button"
                   onClick={() => setDrawerOpen(false)}
-                  className="rounded-lg p-1 text-sky-200/80 hover:bg-white/10 hover:text-white"
+                  className="rounded-lg p-1 text-[var(--wt-muted)] hover:bg-[var(--wt-bg)] hover:text-[var(--wt-text)]"
                   aria-label="Close info panel"
                 >
                   <X className="h-4 w-4" />
@@ -248,20 +250,24 @@ export default function AppLayout({
                     key={id}
                     type="button"
                     onClick={() => handleNavClick(id)}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-white/10"
+                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-[var(--wt-bg)]"
                   >
-                    <Icon className="h-4 w-4 shrink-0 text-[#3287F5]" />
+                    <Icon className="h-4 w-4 shrink-0 text-[var(--wt-primary)]" />
                     <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-white">{label}</p>
-                      <p className="truncate text-[11px] text-sky-200/75">{desc}</p>
+                      <p className="truncate text-xs font-semibold text-[var(--wt-text)]">
+                        {label}
+                      </p>
+                      <p className="truncate text-[11px] text-[var(--wt-muted)]">{desc}</p>
                     </div>
                   </button>
                 ))}
               </div>
 
-              <div className="border-t border-white/10 px-4 py-3 text-center">
-                <p className="text-xs font-semibold text-sky-100">One Body. One Mission.</p>
-                <p className="mt-0.5 text-[11px] text-sky-200/70">
+              <div className="border-t border-[var(--wt-border)] px-4 py-3 text-center">
+                <p className="text-xs font-semibold text-[var(--wt-navy)]">
+                  Unity in Zion as One Body
+                </p>
+                <p className="mt-0.5 text-[11px] text-[var(--wt-muted)]">
                   {profile?.watv_id || '—'} · {primaryRole}
                 </p>
               </div>
