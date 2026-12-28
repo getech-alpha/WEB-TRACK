@@ -1,0 +1,24 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 120 120" width="120" height="120">
+  <circle cx="60" cy="60" r="56" fill="#E6F0FF" stroke="#1266D5" stroke-width="4"/>
+  <!-- Suit -->
+  <path d="M26 102 C28 80 42 74 60 74 C78 74 92 80 94 102 A52 52 0 0 1 26 102 Z" fill="#1B2A4A"/>
+  <!-- Shirt & Tie -->
+  <polygon points="50,74 70,74 60,96" fill="#FFFFFF"/>
+  <polygon points="57,76 63,76 65,90 60,96 55,90" fill="#D63B3B"/>
+  <!-- Neck -->
+  <rect x="53" y="65" width="14" height="12" rx="4" fill="#F6C8A0"/>
+  <!-- Ears -->
+  <circle cx="37" cy="52" r="6" fill="#F6C8A0"/>
+  <circle cx="83" cy="52" r="6" fill="#F6C8A0"/>
+  <!-- Face -->
+  <circle cx="60" cy="50" r="24" fill="#FAD4B4"/>
+  <!-- Hair -->
+  <path d="M36 48 C36 28 48 22 60 22 C74 22 84 30 84 48 C82 39 74 34 62 34 C50 34 40 39 36 48 Z" fill="#4B2E1E"/>
+  <!-- Eyes & Blush -->
+  <circle cx="51" cy="50" r="3" fill="#2A1E1A"/>
+  <circle cx="69" cy="50" r="3" fill="#2A1E1A"/>
+  <circle cx="45" cy="57" r="4" fill="#F49A9A" opacity="0.55"/>
+  <circle cx="75" cy="57" r="4" fill="#F49A9A" opacity="0.55"/>
+  <!-- Smile -->
+  <path d="M52 58 Q60 66 68 58" fill="none" stroke="#8C4A32" stroke-width="2.6" stroke-linecap="round"/>
+</svg>

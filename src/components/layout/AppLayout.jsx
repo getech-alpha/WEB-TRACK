@@ -2,9 +2,7 @@ import { useState } from 'react';
 import {
   Bell,
   Home,
-  LayoutDashboard,
   LogOut,
-  Menu,
   Moon,
   PanelRightClose,
   PanelRightOpen,
@@ -41,8 +39,8 @@ const DRAWER_ACTIONS = [
 
 const BOTTOM_NAV_ITEMS = [
   { id: 'dashboard', label: 'Dashboard', icon: Home },
-  { id: 'add', label: 'Add', icon: PlusCircle },
-  { id: 'alerts', label: 'Alerts', icon: Bell },
+  { id: 'add-member', label: 'Add', icon: PlusCircle },
+  { id: 'notifications', label: 'Alerts', icon: Bell },
   { id: 'settings', label: 'Settings', icon: Settings },
   { id: 'profile', label: 'Profile', icon: User },
 ];
@@ -57,7 +55,6 @@ export default function AppLayout({
   const { profile, assignments, signOut } = useAuth();
   const { isDark, toggleTheme } = useTheme();
 
-  const [mobileMenuOpen, setMobileMenuOpen] = useState(false);
   const [drawerOpen, setDrawerOpen] = useState(true);
   const [signingOut, setSigningOut] = useState(false);
 
@@ -65,12 +62,10 @@ export default function AppLayout({
 
   const handleGroupClick = (group) => {
     onSelectGroup?.(group);
-    setMobileMenuOpen(false);
   };
 
   const handleNavClick = (navId) => {
     onSelectNav?.(navId);
-    setMobileMenuOpen(false);
   };
 
   const handleSignOut = async () => {
@@ -88,15 +83,6 @@ export default function AppLayout({
       <header className="sticky top-0 z-30 border-b border-[var(--wt-border)] bg-[var(--wt-nav)]/95 backdrop-blur">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-3">
-            <button
-              type="button"
-              onClick={() => setMobileMenuOpen((prev) => !prev)}
-              className="inline-flex h-10 w-10 items-center justify-center rounded-xl border border-[var(--wt-border)] bg-[var(--wt-card)] text-[var(--wt-text)] lg:hidden"
-              aria-label="Toggle navigation menu"
-            >
-              {mobileMenuOpen ? <X className="h-5 w-5" /> : <Menu className="h-5 w-5" />}
-            </button>
-
             <div className="hidden sm:block">
               <WebTrackLogo variant="horizontal" size="md" />
             </div>
@@ -144,7 +130,7 @@ export default function AppLayout({
             <button
               type="button"
               onClick={() => setDrawerOpen((prev) => !prev)}
-              className="hidden h-10 w-10 items-center justify-center rounded-xl border border-[var(--wt-border)] bg-[var(--wt-card)] text-[var(--wt-text)] hover:border-[var(--wt-primary)] md:inline-flex"
+              className="hidden h-10 w-10 items-center justify-center rounded-xl border border-[var(--wt-border)] bg-[var(--wt-card)] text-[var(--wt-text)] hover:border-[var(--wt-primary)] xl:inline-flex"
               aria-label="Toggle info drawer"
               title={drawerOpen ? 'Hide Panel' : 'Show Panel'}
             >
@@ -189,40 +175,12 @@ export default function AppLayout({
         </div>
       </header>
 
-      {/* Mobile Slide-Down Drawer */}
-      {mobileMenuOpen && (
-        <div className="border-b border-[var(--wt-border)] bg-[var(--wt-card)] px-4 py-4 lg:hidden">
-          <div className="mb-3 flex items-center justify-between">
-            <div>
-              <p className="text-sm font-bold">{profile?.full_name || 'Authenticated User'}</p>
-              <p className="text-xs text-[var(--wt-muted)]">
-                WATV ID: {profile?.watv_id || '—'} · Role: {primaryRole}
-              </p>
-            </div>
-            <LayoutDashboard className="h-5 w-5 text-[var(--wt-primary)]" />
-          </div>
-          <div className="grid grid-cols-2 gap-2">
-            {DRAWER_ACTIONS.map(({ id, label, icon: Icon }) => (
-              <button
-                key={id}
-                type="button"
-                onClick={() => handleNavClick(id)}
-                className="flex items-center gap-2 rounded-xl border border-[var(--wt-border)] bg-[var(--wt-bg)] px-3 py-2.5 text-left text-xs font-semibold"
-              >
-                <Icon className="h-4 w-4 text-[var(--wt-primary)]" />
-                <span>{label}</span>
-              </button>
-            ))}
-          </div>
-        </div>
-      )}
-
-      {/* Main Content + Optional Right Info Drawer */}
+      {/* Main Content + Desktop Right Info Drawer */}
       <div className="mx-auto flex max-w-[1440px] gap-6 px-4 py-6 pb-24 sm:px-6 lg:pb-8">
         <main className="min-w-0 flex-1">{children}</main>
 
         {drawerOpen && (
-          <aside className="hidden w-72 shrink-0 md:block">
+          <aside className="hidden w-72 shrink-0 xl:block">
             <div className="sticky top-24 overflow-hidden rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] text-[var(--wt-text)] shadow-sm transition-colors">
               <div className="flex items-center justify-between border-b border-[var(--wt-border)] px-4 py-4">
                 <div className="flex items-center gap-3">
@@ -245,22 +203,29 @@ export default function AppLayout({
               </div>
 
               <div className="space-y-1.5 p-3">
-                {DRAWER_ACTIONS.map(({ id, label, desc, icon: Icon }) => (
-                  <button
-                    key={id}
-                    type="button"
-                    onClick={() => handleNavClick(id)}
-                    className="flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition hover:bg-[var(--wt-bg)]"
-                  >
-                    <Icon className="h-4 w-4 shrink-0 text-[var(--wt-primary)]" />
-                    <div className="min-w-0">
-                      <p className="truncate text-xs font-semibold text-[var(--wt-text)]">
-                        {label}
-                      </p>
-                      <p className="truncate text-[11px] text-[var(--wt-muted)]">{desc}</p>
-                    </div>
-                  </button>
-                ))}
+                {DRAWER_ACTIONS.map(({ id, label, desc, icon: Icon }) => {
+                  const active = activeNav === id || (id === 'add-member' && activeNav === 'add');
+                  return (
+                    <button
+                      key={id}
+                      type="button"
+                      onClick={() => handleNavClick(id)}
+                      className={`flex w-full items-center gap-3 rounded-xl px-3 py-2.5 text-left transition ${
+                        active
+                          ? 'bg-[var(--wt-primary)]/10 text-[var(--wt-primary)]'
+                          : 'hover:bg-[var(--wt-bg)]'
+                      }`}
+                    >
+                      <Icon className="h-4 w-4 shrink-0 text-[var(--wt-primary)]" />
+                      <div className="min-w-0">
+                        <p className="truncate text-xs font-semibold text-[var(--wt-text)]">
+                          {label}
+                        </p>
+                        <p className="truncate text-[11px] text-[var(--wt-muted)]">{desc}</p>
+                      </div>
+                    </button>
+                  );
+                })}
               </div>
 
               <div className="border-t border-[var(--wt-border)] px-4 py-3 text-center">
@@ -283,7 +248,10 @@ export default function AppLayout({
       >
         <div className="mx-auto flex max-w-md items-center justify-around px-2 py-1.5">
           {BOTTOM_NAV_ITEMS.map(({ id, label, icon: Icon }) => {
-            const active = activeNav === id;
+            const active =
+              activeNav === id ||
+              (id === 'add-member' && activeNav === 'add') ||
+              (id === 'notifications' && activeNav === 'alerts');
             return (
               <button
                 key={id}

@@ -1,6 +1,7 @@
 import { useEffect, useState, useCallback } from 'react';
 import {
   AlertCircle,
+  ArrowLeft,
   ArrowRight,
   BookOpen,
   CalendarCheck,
@@ -15,6 +16,9 @@ import { useAuth } from './context/AuthContext';
 import { supabase } from './lib/supabaseClient';
 import LoginPage from './pages/LoginPage';
 import AppLayout from './components/layout/AppLayout';
+import AddMemberCard from './components/members/AddMemberCard';
+import UpdateRecordsCard from './components/members/UpdateRecordsCard';
+import GroupPageSection from './components/groups/GroupPageSection';
 
 const GOALS = {
   oneXTarget: 185,
@@ -82,6 +86,7 @@ export default function App() {
 
   const [activeGroup, setActiveGroup] = useState('Main Dashboard');
   const [activeNav, setActiveNav] = useState('dashboard');
+  const [membersRefreshKey, setMembersRefreshKey] = useState(0);
 
   const [metrics, setMetrics] = useState({
     oneXAttendees: 0,
@@ -122,31 +127,72 @@ export default function App() {
       const coreError = groupsError || unitsError || membersError;
       if (coreError) throw coreError;
 
-      // Optional future-phase tables (Phases 5–7): gracefully fallback to 0 if not created yet
-      const [attRes, titheRes, lmsRes] = await Promise.allSettled([
-        supabase.from('attendance_records').select('*', { count: 'exact', head: true }),
-        supabase.from('tithe_records').select('*', { count: 'exact', head: true }),
+      // Current calendar month attendance & tithes counts
+      const now = new Date();
+      const monthStart = `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}-01`;
+      const nextMonthDate = new Date(now.getFullYear(), now.getMonth() + 1, 1);
+      const nextMonthStart = `${nextMonthDate.getFullYear()}-${String(
+        nextMonthDate.getMonth() + 1
+      ).padStart(2, '0')}-01`;
+
+      const [
+        { data: attRows, error: attError },
+        { data: titheRows, error: titheError },
+        lmsRes,
+      ] = await Promise.all([
+        supabase
+          .from('attendance_records')
+          .select('member_id')
+          .gte('service_date', monthStart)
+          .lt('service_date', nextMonthStart),
+        supabase
+          .from('tithe_records')
+          .select('member_id, participated')
+          .eq('participated', true)
+          .gte('tithe_date', monthStart)
+          .lt('tithe_date', nextMonthStart),
         supabase.from('edulms_progress').select('*', { count: 'exact', head: true }),
       ]);
 
-      const hasMissingTable = [attRes, titheRes, lmsRes].some(
-        (r) => r.status === 'fulfilled' && r.value?.error
-      );
+      const hasMissingTable =
+        Boolean(attError) || Boolean(titheError) || Boolean(lmsRes?.error);
       if (hasMissingTable) {
         setPendingModulesNotice(true);
       }
 
+      const countByMember = {};
+      if (!attError && attRows) {
+        attRows.forEach((row) => {
+          countByMember[row.member_id] = (countByMember[row.member_id] || 0) + 1;
+        });
+      }
+
+      const titheMemberSet = new Set();
+      if (!titheError && titheRows) {
+        titheRows.forEach((row) => {
+          if (row.participated) {
+            titheMemberSet.add(row.member_id);
+          }
+        });
+      }
+
       const memberTotal = membersCount ?? 0;
+      const oneXCount = Object.values(countByMember).filter((c) => c >= 1).length;
+      const fourXCount = Object.values(countByMember).filter((c) => c >= 4).length;
+      const titheCount = titheMemberSet.size;
+      const noWorshipCount = Math.max(0, memberTotal - oneXCount);
+      const noTitheCount = Math.max(0, memberTotal - titheCount);
+
       setGroups(groupsData || []);
       setMetrics({
-        oneXAttendees: 0,
-        fourXAttendees: 0,
-        titheParticipants: 0,
+        oneXAttendees: oneXCount,
+        fourXAttendees: fourXCount,
+        titheParticipants: titheCount,
         totalMembers: memberTotal,
         groupsCount: groupsCount ?? 0,
         unitsCount: unitsCount ?? 0,
-        noWorshipCount: memberTotal,
-        noTitheCount: memberTotal,
+        noWorshipCount,
+        noTitheCount,
         noEduLmsCount: memberTotal,
       });
     } catch (err) {
@@ -182,32 +228,37 @@ export default function App() {
     weekday: 'short',
   });
 
+  const isAddMemberTab = activeNav === 'add-member' || activeNav === 'add';
+  const isUpdateRecordsTab = activeNav === 'update-records';
+  const isSubTab = isAddMemberTab || isUpdateRecordsTab;
+  const isGroupPage = !isSubTab && activeGroup !== 'Main Dashboard';
+
   const kpiCards = [
     {
       label: '1X Attendees',
       value: metrics.oneXAttendees,
-      sub: 'Pending attendance table (Phase 5)',
+      sub: 'Live monthly attendance',
       icon: Users,
       accent: '#1266D5',
     },
     {
       label: '4X Attendees',
       value: metrics.fourXAttendees,
-      sub: 'Pending attendance table (Phase 5)',
+      sub: 'Live monthly attendance',
       icon: CalendarCheck,
       accent: '#13B8B0',
     },
     {
       label: 'Tithe Participants',
       value: metrics.titheParticipants,
-      sub: 'Pending tithe table (Phase 6)',
+      sub: 'Live monthly tithes',
       icon: Coins,
       accent: '#F5A623',
     },
     {
       label: 'Total Members',
       value: metrics.totalMembers > 0 ? metrics.totalMembers : '180+ target',
-      sub: `${metrics.groupsCount} groups · ${metrics.unitsCount} units`,
+      sub: 'All Groups Registered',
       icon: Users,
       accent: '#0A2348',
     },
@@ -216,14 +267,14 @@ export default function App() {
   const attentionItems = [
     {
       title: 'No Worship Attendance',
-      desc: 'Members without attendance this week.',
+      desc: 'Members without attendance this month.',
       count: metrics.noWorshipCount,
       icon: FileWarning,
       nav: 'attendance',
     },
     {
       title: 'No Tithe Record',
-      desc: 'Members without tithe this week.',
+      desc: 'Members without tithe this month.',
       count: metrics.noTitheCount,
       icon: Coins,
       nav: 'tithes',
@@ -264,191 +315,262 @@ export default function App() {
   return (
     <AppLayout
       activeGroup={activeGroup}
-      onSelectGroup={setActiveGroup}
+      onSelectGroup={(group) => {
+        setActiveGroup(group);
+        setActiveNav('dashboard');
+      }}
       activeNav={activeNav}
       onSelectNav={setActiveNav}
     >
-      <div className="space-y-5">
-        {/* Top Banner */}
-        <section className="rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-5 shadow-sm">
-          <div className="flex flex-wrap items-center justify-between gap-3">
-            <div>
-              <div className="flex flex-wrap items-center gap-2.5">
-                <h1 className="text-2xl font-bold text-[var(--wt-navy)] dark:text-white">
-                  Welcome to WEB TRACK!
-                </h1>
-                <span className="rounded-lg border border-[var(--wt-border)] bg-[var(--wt-bg)] px-3 py-1 text-xs font-semibold text-[var(--wt-text)]">
-                  {todayLabel}
-                </span>
-              </div>
-              <p className="mt-1 text-sm text-[var(--wt-muted)]">
-                Tracking Member Attendance, Tithes, and EduLMS Progress · {activeGroup} ({primaryRole})
-              </p>
-            </div>
-
+      {isSubTab ? (
+        <div className="space-y-4">
+          <div className="flex flex-wrap items-center justify-between gap-2">
             <button
               type="button"
-              onClick={loadDashboardData}
-              disabled={dataLoading}
-              className="inline-flex items-center gap-2 rounded-xl border border-[var(--wt-border)] bg-[var(--wt-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--wt-text)] transition hover:border-[var(--wt-primary)] disabled:opacity-60"
+              onClick={() => setActiveNav('dashboard')}
+              className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--wt-border)] bg-[var(--wt-card)] px-3.5 py-2 text-xs font-semibold text-[var(--wt-text)] transition hover:border-[var(--wt-primary)]"
             >
-              <RefreshCw className={`h-3.5 w-3.5 ${dataLoading ? 'animate-spin' : ''}`} />
-              {dataLoading ? 'Syncing...' : 'Refresh Data'}
+              <ArrowLeft className="h-3.5 w-3.5" />
+              Back to Main Dashboard
             </button>
-          </div>
-        </section>
 
-        {dataError && (
-          <div className="rounded-xl border border-[#E5484D]/30 bg-[#E5484D]/10 px-4 py-3 text-sm font-medium text-[#E5484D]">
-            {dataError}
-          </div>
-        )}
-
-        {pendingModulesNotice && !dataError && (
-          <div className="rounded-xl border border-[#F5A623]/35 bg-[#F5A623]/10 px-4 py-2.5 text-xs text-[var(--wt-text)]">
-            Live org counts connected (`public.groups`, `public.units`, `public.members`). Attendance, Tithes, and EduLMS settlement tables will populate live metrics in Phases 5–7.
-          </div>
-        )}
-
-        {/* Row 1: 4 KPI Cards */}
-        <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
-          {kpiCards.map(({ label, value, sub, icon: Icon, accent }) => (
-            <div
-              key={label}
-              className="flex items-center gap-4 rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-4 shadow-sm"
-            >
-              <div
-                className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white"
-                style={{ backgroundColor: accent }}
+            <div className="flex items-center gap-2">
+              <button
+                type="button"
+                onClick={() => setActiveNav('add-member')}
+                className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                  isAddMemberTab
+                    ? 'bg-[var(--wt-primary)] text-white'
+                    : 'border border-[var(--wt-border)] bg-[var(--wt-card)] text-[var(--wt-text)]'
+                }`}
               >
-                <Icon className="h-6 w-6" />
-              </div>
-              <div className="min-w-0">
-                <p className="text-xs font-semibold text-[var(--wt-muted)]">{label}</p>
-                <p className="text-2xl font-extrabold text-[var(--wt-navy)] dark:text-white">
-                  {dataLoading ? '…' : value}
-                </p>
-                <p className="truncate text-[11px] text-[var(--wt-muted)]">{sub}</p>
-              </div>
-            </div>
-          ))}
-        </section>
-
-        {/* Row 2: Monthly Goal Progress + Currently Needs Attention */}
-        <section className="grid gap-4 lg:grid-cols-12">
-          <div className="rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-5 shadow-sm lg:col-span-8">
-            <div className="mb-4">
-              <h2 className="text-base font-bold text-[var(--wt-navy)] dark:text-white">
-                Monthly Goal Progress
-              </h2>
-              <p className="text-xs text-[var(--wt-muted)]">
-                Target goals for this month. Actual results will be updated from database.
-              </p>
-            </div>
-
-            <div className="grid gap-3 md:grid-cols-3">
-              <ProgressRing
-                value={metrics.oneXAttendees}
-                max={GOALS.oneXTarget}
-                color="#1266D5"
-                label="1X Goal"
-                sub={`Target: ${GOALS.oneXTarget}`}
-              />
-              <ProgressRing
-                value={metrics.fourXAttendees}
-                max={GOALS.fourXTarget}
-                color="#13B8B0"
-                label="4X Goal"
-                sub={`Target: ${GOALS.fourXTarget}`}
-              />
-              <ProgressRing
-                value={metrics.titheParticipants}
-                max={GOALS.titheTarget}
-                color="#F5A623"
-                label="Tithers Goal"
-                sub={`Target: ${GOALS.titheTarget}`}
-              />
+                Add Member
+              </button>
+              <button
+                type="button"
+                onClick={() => setActiveNav('update-records')}
+                className={`rounded-xl px-3.5 py-2 text-xs font-semibold transition ${
+                  isUpdateRecordsTab
+                    ? 'bg-[var(--wt-primary)] text-white'
+                    : 'border border-[var(--wt-border)] bg-[var(--wt-card)] text-[var(--wt-text)]'
+                }`}
+              >
+                Update Records
+              </button>
             </div>
           </div>
 
-          <div className="rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-5 shadow-sm lg:col-span-4">
-            <div className="mb-3 flex items-center gap-2">
-              <AlertCircle className="h-4 w-4 text-[#E5484D]" />
-              <h2 className="text-base font-bold text-[var(--wt-navy)] dark:text-white">
-                Currently Needs Attention
-              </h2>
+          {isAddMemberTab && (
+            <AddMemberCard
+              groups={groups}
+              currentUserId={user?.id}
+              onMemberAdded={() => {
+                loadDashboardData();
+                setMembersRefreshKey((k) => k + 1);
+              }}
+            />
+          )}
+
+          {isUpdateRecordsTab && (
+            <UpdateRecordsCard
+              groups={groups}
+              currentUserId={user?.id}
+              onRecordSaved={() => {
+                loadDashboardData();
+                setMembersRefreshKey((k) => k + 1);
+              }}
+            />
+          )}
+        </div>
+      ) : isGroupPage ? (
+        <GroupPageSection
+          groupName={activeGroup}
+          groups={groups}
+          refreshKey={membersRefreshKey}
+        />
+      ) : (
+        <div className="space-y-5">
+          {/* Top Banner */}
+          <section className="rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-5 shadow-sm">
+            <div className="flex flex-wrap items-center justify-between gap-3">
+              <div>
+                <div className="flex flex-wrap items-center gap-2.5">
+                  <h1 className="text-2xl font-bold text-[var(--wt-navy)] dark:text-white">
+                    Welcome to WEB TRACK!
+                  </h1>
+                  <span className="rounded-lg border border-[var(--wt-border)] bg-[var(--wt-bg)] px-3 py-1 text-xs font-semibold text-[var(--wt-text)]">
+                    {todayLabel}
+                  </span>
+                </div>
+                <p className="mt-1 text-sm text-[var(--wt-muted)]">
+                  Tracking Member Attendance, Tithes, and EduLMS Progress · {activeGroup} ({primaryRole})
+                </p>
+              </div>
+
+              <button
+                type="button"
+                onClick={loadDashboardData}
+                disabled={dataLoading}
+                className="inline-flex items-center gap-2 rounded-xl border border-[var(--wt-border)] bg-[var(--wt-bg)] px-3.5 py-2 text-xs font-semibold text-[var(--wt-text)] transition hover:border-[var(--wt-primary)] disabled:opacity-60"
+              >
+                <RefreshCw className={`h-3.5 w-3.5 ${dataLoading ? 'animate-spin' : ''}`} />
+                {dataLoading ? 'Syncing...' : 'Refresh Data'}
+              </button>
+            </div>
+          </section>
+
+          {dataError && (
+            <div className="rounded-xl border border-[#E5484D]/30 bg-[#E5484D]/10 px-4 py-3 text-sm font-medium text-[#E5484D]">
+              {dataError}
+            </div>
+          )}
+
+          {pendingModulesNotice && !dataError && (
+            <div className="rounded-xl border border-[#F5A623]/35 bg-[#F5A623]/10 px-4 py-2.5 text-xs text-[var(--wt-text)]">
+              Live member, attendance, &amp; tithe counts connected. EduLMS progress table will populate live metrics in Phase 7.
+            </div>
+          )}
+
+          {/* Row 1: 4 KPI Cards */}
+          <section className="grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+            {kpiCards.map(({ label, value, sub, icon: Icon, accent }) => (
+              <div
+                key={label}
+                className="flex items-center gap-4 rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-4 shadow-sm"
+              >
+                <div
+                  className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl text-white"
+                  style={{ backgroundColor: accent }}
+                >
+                  <Icon className="h-6 w-6" />
+                </div>
+                <div className="min-w-0">
+                  <p className="text-xs font-semibold text-[var(--wt-muted)]">{label}</p>
+                  <p className="text-2xl font-extrabold text-[var(--wt-navy)] dark:text-white">
+                    {dataLoading ? '…' : value}
+                  </p>
+                  <p className="truncate text-[11px] text-[var(--wt-muted)]">{sub}</p>
+                </div>
+              </div>
+            ))}
+          </section>
+
+          {/* Row 2: Monthly Goal Progress + Currently Needs Attention */}
+          <section className="grid gap-4 lg:grid-cols-12">
+            <div className="rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-5 shadow-sm lg:col-span-8">
+              <div className="mb-4">
+                <h2 className="text-base font-bold text-[var(--wt-navy)] dark:text-white">
+                  Monthly Goal Progress
+                </h2>
+                <p className="text-xs text-[var(--wt-muted)]">
+                  Target goals for this month. Actual results will be updated from database.
+                </p>
+              </div>
+
+              <div className="grid gap-3 md:grid-cols-3">
+                <ProgressRing
+                  value={metrics.oneXAttendees}
+                  max={GOALS.oneXTarget}
+                  color="#1266D5"
+                  label="1X Goal"
+                  sub={`Target: ${GOALS.oneXTarget}`}
+                />
+                <ProgressRing
+                  value={metrics.fourXAttendees}
+                  max={GOALS.fourXTarget}
+                  color="#13B8B0"
+                  label="4X Goal"
+                  sub={`Target: ${GOALS.fourXTarget}`}
+                />
+                <ProgressRing
+                  value={metrics.titheParticipants}
+                  max={GOALS.titheTarget}
+                  color="#F5A623"
+                  label="Tithers Goal"
+                  sub={`Target: ${GOALS.titheTarget}`}
+                />
+              </div>
             </div>
 
-            <div className="space-y-2.5">
-              {attentionItems.map(({ title, desc, count, icon: Icon, nav }) => (
+            <div className="rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-5 shadow-sm lg:col-span-4">
+              <div className="mb-3 flex items-center gap-2">
+                <AlertCircle className="h-4 w-4 text-[#E5484D]" />
+                <h2 className="text-base font-bold text-[var(--wt-navy)] dark:text-white">
+                  Currently Needs Attention
+                </h2>
+              </div>
+
+              <div className="space-y-2.5">
+                {attentionItems.map(({ title, desc, count, icon: Icon, nav }) => (
+                  <div
+                    key={title}
+                    className="flex items-center justify-between gap-3 rounded-xl border border-[var(--wt-border)] bg-[var(--wt-bg)] p-3"
+                  >
+                    <div className="flex items-start gap-2.5">
+                      <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--wt-primary)]" />
+                      <div>
+                        <p className="text-xs font-bold text-[var(--wt-text)]">
+                          {title} ({count})
+                        </p>
+                        <p className="text-[11px] text-[var(--wt-muted)]">{desc}</p>
+                      </div>
+                    </div>
+                    <button
+                      type="button"
+                      onClick={() => setActiveNav(nav)}
+                      className="shrink-0 rounded-lg bg-[#E5484D]/15 px-2.5 py-1 text-[11px] font-semibold text-[#E5484D] transition hover:bg-[#E5484D]/25"
+                    >
+                      Review
+                    </button>
+                  </div>
+                ))}
+              </div>
+            </div>
+          </section>
+
+          {/* Row 3: Urgent Action */}
+          <section className="rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-5 shadow-sm">
+            <div className="mb-4 flex items-center justify-between gap-2">
+              <div className="flex items-center gap-2">
+                <Zap className="h-4 w-4 text-[var(--wt-primary)]" />
+                <h2 className="text-base font-bold text-[var(--wt-navy)] dark:text-white">
+                  Urgent Action
+                </h2>
+              </div>
+              <span className="text-xs text-[var(--wt-muted)]">
+                {groups.length} active groups ready
+              </span>
+            </div>
+
+            <div className="grid gap-4 md:grid-cols-3">
+              {urgentActions.map(({ title, subtitle, color, icon: Icon, nav }) => (
                 <div
                   key={title}
-                  className="flex items-center justify-between gap-3 rounded-xl border border-[var(--wt-border)] bg-[var(--wt-bg)] p-3"
+                  className="flex flex-col items-center rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-bg)] p-5 text-center"
                 >
-                  <div className="flex items-start gap-2.5">
-                    <Icon className="mt-0.5 h-4 w-4 shrink-0 text-[var(--wt-primary)]" />
-                    <div>
-                      <p className="text-xs font-bold text-[var(--wt-text)]">
-                        {title} ({count})
-                      </p>
-                      <p className="text-[11px] text-[var(--wt-muted)]">{desc}</p>
-                    </div>
+                  <div
+                    className="mb-3 flex h-12 w-12 items-center justify-center rounded-full text-white"
+                    style={{ backgroundColor: color }}
+                  >
+                    <Icon className="h-6 w-6" />
                   </div>
+                  <p className="text-sm font-bold text-[var(--wt-navy)] dark:text-white">{title}</p>
+                  <p className="text-xs text-[var(--wt-muted)]">{subtitle}</p>
                   <button
                     type="button"
                     onClick={() => setActiveNav(nav)}
-                    className="shrink-0 rounded-lg bg-[#E5484D]/15 px-2.5 py-1 text-[11px] font-semibold text-[#E5484D] transition hover:bg-[#E5484D]/25"
+                    className="mt-4 inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
+                    style={{ backgroundColor: color }}
                   >
-                    Review
+                    View List
+                    <ArrowRight className="h-3.5 w-3.5" />
                   </button>
                 </div>
               ))}
             </div>
-          </div>
-        </section>
-
-        {/* Row 3: Urgent Action */}
-        <section className="rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-5 shadow-sm">
-          <div className="mb-4 flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <Zap className="h-4 w-4 text-[var(--wt-primary)]" />
-              <h2 className="text-base font-bold text-[var(--wt-navy)] dark:text-white">
-                Urgent Action
-              </h2>
-            </div>
-            <span className="text-xs text-[var(--wt-muted)]">
-              {groups.length} active groups ready
-            </span>
-          </div>
-
-          <div className="grid gap-4 md:grid-cols-3">
-            {urgentActions.map(({ title, subtitle, color, icon: Icon, nav }) => (
-              <div
-                key={title}
-                className="flex flex-col items-center rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-bg)] p-5 text-center"
-              >
-                <div
-                  className="mb-3 flex h-12 w-12 items-center justify-center rounded-full text-white"
-                  style={{ backgroundColor: color }}
-                >
-                  <Icon className="h-6 w-6" />
-                </div>
-                <p className="text-sm font-bold text-[var(--wt-navy)] dark:text-white">{title}</p>
-                <p className="text-xs text-[var(--wt-muted)]">{subtitle}</p>
-                <button
-                  type="button"
-                  onClick={() => setActiveNav(nav)}
-                  className="mt-4 inline-flex items-center gap-1.5 rounded-lg px-4 py-2 text-xs font-semibold text-white transition hover:opacity-90"
-                  style={{ backgroundColor: color }}
-                >
-                  View List
-                  <ArrowRight className="h-3.5 w-3.5" />
-                </button>
-              </div>
-            ))}
-          </div>
-        </section>
-      </div>
+          </section>
+        </div>
+      )}
     </AppLayout>
   );
 }
