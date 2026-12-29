@@ -80,7 +80,7 @@ export default function AppLayout({
   return (
     <div className="min-h-screen bg-[var(--wt-bg)] text-[var(--wt-text)] transition-colors">
       {/* Top Header */}
-      <header className="sticky top-0 z-30 border-b border-[var(--wt-border)] bg-[var(--wt-nav)]/95 backdrop-blur">
+      <header className="sticky top-0 z-50 border-b border-[var(--wt-border)] bg-[var(--wt-nav)]">
         <div className="mx-auto flex h-16 max-w-[1440px] items-center justify-between gap-3 px-4 sm:px-6">
           <div className="flex items-center gap-3">
             <div className="hidden sm:block">
@@ -154,7 +154,7 @@ export default function AppLayout({
         </div>
 
         {/* Tablet & Mobile Scrollable Group Strip */}
-        <div className="flex gap-1.5 overflow-x-auto border-t border-[var(--wt-border)] px-4 py-2 lg:hidden">
+        <div className="flex gap-1.5 overflow-x-auto border-t border-[var(--wt-border)] bg-[var(--wt-nav)] px-4 py-2 lg:hidden">
           {GROUP_TABS.map((group) => {
             const active = activeGroup === group;
             return (
@@ -244,7 +244,7 @@ export default function AppLayout({
       {/* Bottom Navigation (Mobile / Compact Bar) */}
       <nav
         aria-label="Quick navigation"
-        className="fixed inset-x-0 bottom-0 z-30 border-t border-[var(--wt-border)] bg-[var(--wt-nav)]/95 backdrop-blur lg:hidden"
+        className="fixed inset-x-0 bottom-0 z-40 border-t border-[var(--wt-border)] bg-[var(--wt-nav)] lg:hidden"
       >
         <div className="mx-auto flex max-w-md items-center justify-around px-2 py-1.5">
           {BOTTOM_NAV_ITEMS.map(({ id, label, icon: Icon }) => {
