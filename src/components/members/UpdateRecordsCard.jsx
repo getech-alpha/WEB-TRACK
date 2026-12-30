@@ -10,6 +10,7 @@ import {
   X,
 } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
+import EduLmsModal from '../edulms/EduLmsModal';
 
 const SERVICE_TYPES = [
   { value: 'tuesday_evening', label: 'Tuesday — 3rd Day Worship (Evening)' },
@@ -32,10 +33,48 @@ const TITLE_OPTIONS = [
   'Evangelist 1',
   'Evangelist 2',
   'Deacon/Deaconess',
+  'Missionary',
   'Elder',
+  'None',
+];
+
+const TITLE_ORDER = [
+  'Elder',
+  'Missionary',
+  'Deacon/Deaconess',
+  'Evangelist 2',
+  'Evangelist 1',
+  'Member 2',
+  'Member 1',
+  'NMSchool',
+  'None',
 ];
 
 const UNIT_OPTIONS = [1, 2, 3, 4, 5];
+
+function getUnitRank(unitNumber) {
+  const parsed = Number(unitNumber);
+  if (Number.isFinite(parsed) && parsed >= 1 && parsed <= 5) return parsed;
+  if (Number.isFinite(parsed) && parsed > 0) return parsed;
+  return 999;
+}
+
+function getTitleRank(title) {
+  const idx = TITLE_ORDER.indexOf(String(title || '').trim());
+  return idx === -1 ? TITLE_ORDER.length : idx;
+}
+
+function sortMembersByUnitAndTitle(list = []) {
+  return [...list].sort((a, b) => {
+    const unitDiff = getUnitRank(a.unit_number) - getUnitRank(b.unit_number);
+    if (unitDiff !== 0) return unitDiff;
+
+    const titleDiff = getTitleRank(a.title) - getTitleRank(b.title);
+    if (titleDiff !== 0) return titleDiff;
+
+    return String(a.full_name || '').localeCompare(String(b.full_name || ''));
+  });
+}
 
 function getTodayISO() {
   return new Date().toISOString().split('T')[0];
@@ -77,6 +116,9 @@ export default function UpdateRecordsCard({ groups = [], currentUserId, onRecord
   const [savingTithe, setSavingTithe] = useState(false);
   const [titheError, setTitheError] = useState('');
 
+  // EduLMS Modal State
+  const [eduLmsMember, setEduLmsMember] = useState(null);
+
   // Edit Member Modal State (Title/EduLMS Level + Unit 1-5)
   const [editingMember, setEditingMember] = useState(null);
   const [editTitle, setEditTitle] = useState('NMSchool');
@@ -104,7 +146,7 @@ export default function UpdateRecordsCard({ groups = [], currentUserId, onRecord
         .order('full_name', { ascending: true });
 
       if (fetchError) throw fetchError;
-      setMembers(data || []);
+      setMembers(sortMembersByUnitAndTitle(data || []));
     } catch (err) {
       setError(err?.message || 'Failed to load members.');
     } finally {
@@ -250,6 +292,18 @@ export default function UpdateRecordsCard({ groups = [], currentUserId, onRecord
     }
   };
 
+  const openEduLmsModal = (member) => {
+    setActionNotice('');
+    setEduLmsMember({
+      ...member,
+      group_name: member.group_name || activeGroupName || '—',
+    });
+  };
+
+  const closeEduLmsModal = () => {
+    setEduLmsMember(null);
+  };
+
   const openEditModal = (member) => {
     setEditingMember(member);
     setEditTitle(member.title || 'NMSchool');
@@ -331,12 +385,6 @@ export default function UpdateRecordsCard({ groups = [], currentUserId, onRecord
     }
   };
 
-  const handleRowAction = (member, moduleName) => {
-    setActionNotice(
-      `Ready to update ${moduleName} for ${member.full_name} (wiring next).`
-    );
-  };
-
   return (
     <section className="rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-6 shadow-sm">
       <div className="mb-5 flex flex-wrap items-center justify-between gap-3 border-b border-[var(--wt-border)] pb-4">
@@ -349,7 +397,7 @@ export default function UpdateRecordsCard({ groups = [], currentUserId, onRecord
               Update Records
             </h2>
             <p className="text-xs text-[var(--wt-muted)]">
-              Select a group to update member Attendance, Tithes, EduLMS progress, Title/Unit, or remove inactive members
+              Select a group to update member Attendance, Tithes, or EduLMS progress
             </p>
           </div>
         </div>
@@ -446,7 +494,7 @@ export default function UpdateRecordsCard({ groups = [], currentUserId, onRecord
                 </button>
                 <button
                   type="button"
-                  onClick={() => handleRowAction(m, 'EduLMS')}
+                  onClick={() => openEduLmsModal(m)}
                   className="inline-flex items-center gap-1.5 rounded-lg bg-[#F5A623] px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
                 >
                   <BookOpen className="h-3.5 w-3.5" />
@@ -672,6 +720,20 @@ export default function UpdateRecordsCard({ groups = [], currentUserId, onRecord
             </form>
           </div>
         </div>
+      )}
+
+      {/* EduLMS Modal */}
+      {eduLmsMember && (
+        <EduLmsModal
+          member={eduLmsMember}
+          onClose={closeEduLmsModal}
+          onSaved={() => {
+            setActionNotice(
+              `Saved EduLMS progress for ${eduLmsMember.full_name} (${eduLmsMember.title || 'NMSchool'}).`
+            );
+            onRecordSaved?.();
+          }}
+        />
       )}
 
       {/* Edit Member Modal (Title / EduLMS Level + Unit) */}

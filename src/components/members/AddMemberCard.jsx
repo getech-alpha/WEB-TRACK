@@ -9,7 +9,9 @@ const TITLE_OPTIONS = [
   'Evangelist 1',
   'Evangelist 2',
   'Deacon/Deaconess',
+  'Missionary',
   'Elder',
+  'None',
 ];
 
 const UNIT_OPTIONS = [1, 2, 3, 4, 5];

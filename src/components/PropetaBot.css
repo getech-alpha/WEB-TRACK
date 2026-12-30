@@ -2,41 +2,83 @@
   --linya: #0A2348;
   --laman: #fff;
   position: relative;
-  z-index: 1;
+  z-index: 60;
   flex: none;
-  width: 76px;
-  height: 76px;
+  width: 110px;
+  height: 106px;
   margin-left: auto;
 }
+
 .propeta--dark {
   --linya: #5AA2FF;
   --laman: #17315C;
 }
-.propeta button {
+
+.propeta-avatar-wrap {
+  position: relative;
+  width: 100%;
+  height: 100%;
+}
+
+.propeta-avatar-btn {
+  display: block;
+  width: 100%;
+  height: 100%;
   padding: 0;
   border: 0;
   background: none;
   cursor: pointer;
 }
+
 .propeta img {
   display: block;
-  width: 76px;
-  height: 76px;
-  border-radius: 50%;
-  object-fit: cover;
+  width: 110px;
+  height: 106px;
+  object-fit: contain;
   animation: bati 0.8s ease-out;
 }
+
+.propeta-close {
+  position: absolute;
+  top: 6px;
+  right: 6px;
+  z-index: 2;
+  width: 13px;
+  height: 13px;
+  border: 1px solid var(--linya);
+  border-radius: 50%;
+  background: var(--laman);
+  color: var(--linya);
+  font-size: 9px;
+  font-weight: 600;
+  line-height: 1;
+  display: grid;
+  place-items: center;
+  cursor: pointer;
+  transition: transform 0.15s ease, opacity 0.15s ease;
+}
+
+.propeta-close:hover {
+  transform: scale(1.08);
+}
+
+.propeta--dark .propeta-close {
+  color: #F4F7FC;
+  border-color: #5AA2FF;
+}
+
 .propeta-ulap {
   position: absolute;
-  right: calc(100% + 30px);
-  bottom: 14px;
-  width: 210px;
-  min-height: 92px;
+  right: calc(100% + 16px);
+  bottom: 18px;
+  width: 195px;
+  min-height: 86px;
   display: grid;
   place-items: center;
   pointer-events: none;
   animation: litaw 0.25s ease-out;
 }
+
 .propeta-ulap svg {
   position: absolute;
   inset: 0;
@@ -44,12 +86,14 @@
   height: 100%;
   overflow: visible;
 }
+
 .propeta-ulap path {
   fill: var(--laman);
   stroke: var(--linya);
   stroke-width: 1.5;
   vector-effect: non-scaling-stroke;
 }
+
 .propeta-ulap p {
   position: relative;
   margin: 0;
@@ -60,9 +104,11 @@
   line-height: 1.35;
   text-align: center;
 }
-.propeta--dark p {
+
+.propeta--dark .propeta-ulap p {
   color: #F4F7FC;
 }
+
 .propeta-ulap::before,
 .propeta-ulap::after {
   content: '';
@@ -71,40 +117,47 @@
   border-radius: 50%;
   background: var(--laman);
 }
+
 .propeta-ulap::before {
-  width: 10px;
-  height: 10px;
-  right: -14px;
-  bottom: 20px;
+  width: 8px;
+  height: 8px;
+  right: -10px;
+  bottom: 22px;
 }
+
 .propeta-ulap::after {
-  width: 6px;
-  height: 6px;
-  right: -25px;
-  bottom: 14px;
+  width: 5px;
+  height: 5px;
+  right: -18px;
+  bottom: 16px;
 }
+
 @keyframes litaw {
   from {
     opacity: 0;
     transform: translateY(6px);
   }
 }
+
 @keyframes bati {
   40% {
     transform: scale(1.12) rotate(-5deg);
   }
 }
+
 @media (max-width: 640px) {
   .propeta-ulap {
-    width: 170px;
-    right: calc(100% + 26px);
-    bottom: 40px;
+    width: 160px;
+    right: calc(100% + 14px);
+    bottom: 36px;
   }
+
   .propeta-ulap p {
     font-size: 10.5px;
-    padding: 12px 18px;
+    padding: 12px 16px;
   }
 }
+
 @media (prefers-reduced-motion: reduce) {
   .propeta img,
   .propeta-ulap {

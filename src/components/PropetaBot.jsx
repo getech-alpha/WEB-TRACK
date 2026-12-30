@@ -1,4 +1,4 @@
-import { useEffect, useRef, useState } from 'react';
+import { useEffect, useState } from 'react';
 import './PropetaBot.css';
 
 const EKSENA = [
@@ -7,19 +7,24 @@ const EKSENA = [
   { pose: 'puso', text: 'Keep working hard - Heavenly Father and Heavenly Mother are walking with you.' },
 ];
 
-const LITAW = 6000;
-const PAHINGA = 2000;
-const WALANG_GALAW = 3000;
+const LITAW = 6000;      // gaano katagal nakikita ang bubble
+const PAHINGA = 2000;    // gaano katagal nakatago bago ang susunod
+const WALANG_GALAW = 3000; // hintay matapos huling gumalaw ang gumagamit
 const GALAW = ['pointermove', 'pointerdown', 'keydown', 'wheel', 'touchstart', 'scroll'];
 
 export default function PropetaBot({ theme = 'light' }) {
+  const safeTheme = theme === 'dark' ? 'dark' : 'light';
   const [index, setIndex] = useState(0);
   const [bukas, setBukas] = useState(true);
   const [kita, setKita] = useState(true);
-  const indexRef = useRef(0);
+  const [naalis, setNaalis] = useState(false);
+
   const { pose, text } = EKSENA[index];
+  const larawan = `/icons/propeta/${pose}-anim-${safeTheme}.webp`;
 
   useEffect(() => {
+    if (naalis) return;
+
     let timer;
 
     function itago() {
@@ -28,9 +33,7 @@ export default function PropetaBot({ theme = 'light' }) {
     }
 
     function ipakita() {
-      const next = (indexRef.current + 1) % EKSENA.length;
-      indexRef.current = next;
-      setIndex(next);
+      setIndex((i) => (i + 1) % EKSENA.length);
       setKita(true);
       timer = setTimeout(itago, LITAW);
     }
@@ -52,20 +55,23 @@ export default function PropetaBot({ theme = 'light' }) {
         window.removeEventListener(e, mayGumagalaw, { capture: true })
       );
     };
-  }, []);
+  }, [naalis]);
 
   useEffect(() => {
+    if (naalis) return;
     EKSENA.forEach((e) => {
       const img = new Image();
-      img.src = `/icons/propeta/${e.pose}-${theme}.png`;
+      img.src = `/icons/propeta/${e.pose}-anim-${safeTheme}.webp`;
     });
-  }, [theme]);
+  }, [safeTheme, naalis]);
 
-  const safeTheme = theme === 'dark' ? 'dark' : 'light';
+  if (naalis) return null;
+
+  const showBubble = bukas && kita;
 
   return (
     <div className={`propeta propeta--${safeTheme}`}>
-      {bukas && kita && (
+      {showBubble && (
         <div className="propeta-ulap" role="status">
           <svg viewBox="0 0 200 120" preserveAspectRatio="none" aria-hidden="true">
             <path d="M40 22C48 4 82 0 100 13C118 0 156 4 162 23C188 22 204 48 188 63C202 84 180 106 156 99C146 120 112 122 98 108C80 122 46 118 40 99C14 106 -4 82 12 64C-4 46 14 20 40 22Z" />
@@ -73,18 +79,35 @@ export default function PropetaBot({ theme = 'light' }) {
           <p>{text}</p>
         </div>
       )}
-      <button
-        type="button"
-        onClick={() => setBukas((b) => !b)}
-        aria-expanded={bukas}
-        aria-label={bukas ? 'Itago ang mensahe ng Propeta Bot' : 'Ipakita ang mensahe ng Propeta Bot'}
-      >
-        <img
-          key={`${index}-${safeTheme}`}
-          src={`/icons/propeta/${pose}-${safeTheme}.png`}
-          alt="Propeta Bot"
-        />
-      </button>
+
+      <div className="propeta-avatar-wrap">
+        <button
+          type="button"
+          className="propeta-close"
+          onClick={() => {
+            setKita(false);
+            setNaalis(true);
+          }}
+          aria-label="Isara ang Propeta Bot"
+          title="Isara"
+        >
+          ×
+        </button>
+
+        <button
+          type="button"
+          className="propeta-avatar-btn"
+          onClick={() => setBukas((b) => !b)}
+          aria-expanded={showBubble}
+          aria-label={
+            showBubble
+              ? 'Itago ang mensahe ng Propeta Bot'
+              : 'Ipakita ang mensahe ng Propeta Bot'
+          }
+        >
+          <img key={`${index}-${safeTheme}`} src={larawan} alt="Propeta Bot" />
+        </button>
+      </div>
     </div>
   );
 }

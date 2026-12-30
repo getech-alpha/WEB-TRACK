@@ -3,15 +3,28 @@ import { Calendar, Filter, RefreshCw, Users } from 'lucide-react';
 import { supabase } from '../../lib/supabaseClient';
 import { useTheme } from '../../context/ThemeContext';
 
+const AGE_GROUP_RANK = {
+  'Male Adult': 1,
+  'Female Adult': 2,
+  'Male Youth': 3,
+  'Female Youth': 4,
+  'Male Highschool': 5,
+  'Female Highschool': 6,
+  'Elementary Preschool': 7,
+};
+
 const TITLE_RANK = {
-  Elder: 1,
-  'Deacon/Deaconess': 2,
-  'Evangelist 2': 3,
-  'Evangelist 1': 4,
-  'Member 2': 5,
-  'Member 1': 6,
-  NMSchool: 7,
-  'New Member School': 7,
+  Missionary: 1,
+  'Evangelist 2': 2,
+  'Evangelist 1': 3,
+  'Member 2': 4,
+  'Member 1': 5,
+  NMSchool: 6,
+  'New Member School': 6,
+  Children: 7,
+  // Fallback ranks if legacy records still use Elder / Deacon
+  Elder: 8,
+  'Deacon/Deaconess': 9,
 };
 
 const SERVICE_SLOTS = [
@@ -126,7 +139,7 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
 
   const isCurrentCalendarMonth =
     selectedYear === initialDate.getFullYear() && selectedMonth === initialDate.getMonth();
-  const currentWeek = getWeekOfMonth(initialDate);
+  const currentWeek = getWeekOfMonth(initialDate.getDate());
   const isFollowUpWindow = isCurrentCalendarMonth && currentWeek >= 2 && currentWeek <= 5;
   const isTitheReminderWindow = isCurrentCalendarMonth && currentWeek >= 3 && currentWeek <= 5;
 
@@ -238,14 +251,24 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
       });
 
       enriched.sort((a, b) => {
+        // 1. Age Group (Overall only)
+        if (isOverall) {
+          const groupRankA = AGE_GROUP_RANK[a.group_name] ?? 99;
+          const groupRankB = AGE_GROUP_RANK[b.group_name] ?? 99;
+          if (groupRankA !== groupRankB) return groupRankA - groupRankB;
+        }
+
+        // 2. Unit (1-5)
         const unitA = a.unit_number ?? 99;
         const unitB = b.unit_number ?? 99;
         if (unitA !== unitB) return unitA - unitB;
 
+        // 3. Title / Level
         const rankA = TITLE_RANK[a.title] ?? 99;
         const rankB = TITLE_RANK[b.title] ?? 99;
         if (rankA !== rankB) return rankA - rankB;
 
+        // 4. Name tie-breaker
         return (a.full_name || '').localeCompare(b.full_name || '');
       });
 
@@ -270,6 +293,7 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
       three: members.filter((m) => m.attendance_count === 3).length,
       four: members.filter((m) => m.attendance_count >= 4).length,
       tithes: members.filter((m) => m.has_tithes).length,
+      noTithes: members.filter((m) => !m.has_tithes).length,
     }),
     [members]
   );
@@ -288,6 +312,8 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
         return members.filter((m) => m.attendance_count >= 4);
       case 'tithes':
         return members.filter((m) => m.has_tithes);
+      case 'no_tithes':
+        return members.filter((m) => !m.has_tithes);
       default:
         return members;
     }
@@ -333,6 +359,7 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
                 <option value="3">3 Times ({counts.three})</option>
                 <option value="4">4 Times ({counts.four})</option>
                 <option value="tithes">Tithes 🌾 ({counts.tithes})</option>
+                <option value="no_tithes">No Tithes ({counts.noTithes})</option>
               </select>
             </div>
 
@@ -529,7 +556,7 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
                           </span>
                         ) : needsTitheReminder ? (
                           <span className="rounded bg-amber-500/15 px-1.5 py-0.5 text-[10px] font-semibold text-amber-700 dark:text-amber-300">
-                            Need to study and remind
+                            Study and Remind
                           </span>
                         ) : (
                           <span className="text-[var(--wt-muted)]">—</span>
