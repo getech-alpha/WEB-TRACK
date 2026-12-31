@@ -1,0 +1,117 @@
+/* Kailangan ang @property para ma-animate ang anggulo ng conic-gradient */
+@property --neon-angle {
+  syntax: '<angle>';
+  initial-value: 0deg;
+  inherits: false;
+}
+
+/* Singsing: ang gilid lang ang may kulay, butas ang gitna */
+.neon-ring {
+  position: absolute;
+  inset: -1px;
+  padding: 2px; /* kapal ng frame */
+  border-radius: calc(1.5rem + 1px); /* katapat ng rounded-3xl */
+  pointer-events: none;
+  z-index: 20;
+  background: conic-gradient(
+    from var(--neon-angle),
+    rgba(56, 189, 248, 0.15) 0deg,
+    #22d3ee 60deg,
+    #ffffff 90deg,
+    #3b82f6 120deg,
+    rgba(56, 189, 248, 0.15) 180deg,
+    #22d3ee 240deg,
+    #ffffff 270deg,
+    #8b5cf6 300deg,
+    rgba(56, 189, 248, 0.15) 360deg
+  );
+  -webkit-mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+  -webkit-mask-composite: xor;
+          mask: linear-gradient(#000 0 0) content-box, linear-gradient(#000 0 0);
+          mask-composite: exclude;
+  animation: neon-ikot 5s linear infinite;
+  will-change: --neon-angle;
+}
+
+/* Malambot na liwanag sa likod ng card */
+.neon-glow {
+  position: absolute;
+  inset: 0;
+  z-index: 0;
+  filter: blur(14px);
+  opacity: 0.85;
+  pointer-events: none;
+}
+
+.neon-glow .neon-ring {
+  z-index: 0;
+  inset: -4px;
+  padding: 8px;
+  border-radius: calc(1.5rem + 4px);
+}
+
+@keyframes neon-ikot {
+  to {
+    --neon-angle: 360deg;
+  }
+}
+
+/* Slow-mo slideshow (3 images x 6s = 18s total loop) */
+.promo-slide {
+  position: absolute;
+  inset: 0;
+  height: 100%;
+  width: 100%;
+  object-fit: cover;
+  opacity: 0;
+  transform: scale(1);
+  animation: promo-slowmo 18s ease-in-out infinite;
+  will-change: opacity, transform;
+}
+
+.promo-slide--2 {
+  animation-delay: -12s;
+}
+
+.promo-slide--3 {
+  animation-delay: -6s;
+}
+
+@keyframes promo-slowmo {
+  0% {
+    opacity: 0;
+    transform: scale(1);
+  }
+  8% {
+    opacity: 1;
+    transform: scale(1.012);
+  }
+  28% {
+    opacity: 1;
+    transform: scale(1.032);
+  }
+  36% {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(1.045);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .neon-ring,
+  .promo-slide {
+    animation: none;
+    transform: none;
+  }
+
+  .promo-slide {
+    opacity: 0;
+  }
+
+  .promo-slide--1 {
+    opacity: 1;
+  }
+}
