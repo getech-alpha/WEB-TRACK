@@ -611,12 +611,378 @@ export const EDU_LMS_COURSES = {
       ],
     },
   ],
+
+  'Evangelist 2': [
+    {
+      step: 1,
+      title: 'Book 1 (II_1)',
+      topics: [
+        { code: 'E2-1-1', category: 'Pangangaral', title: '[Preaching Academy] Book 1 Ch.1' }, //[span_82](start_span)[span_82](end_span)
+        { code: 'E2-1-2', category: 'Pangangaral', title: '[Preaching Academy] Book 1 Ch.2' }, //[span_83](start_span)[span_83](end_span)
+        { code: 'E2-1-3', category: 'Propesiya', title: '[Prophecy] Feasts and Prophecies' }, //[span_84](start_span)[span_84](end_span)
+        { code: 'E2-1-4', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch.1' }, //[span_85](start_span)[span_85](end_span)
+        { code: 'E2-1-5', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 1-1 The Secret of the Forgiveness of Sins and Christ Ahnsahnghong' }, //[span_86](start_span)[span_86](end_span)
+        { code: 'E2-1-6', category: 'Video Sermon', title: '[Video Sermon] Life and Death, and the Way of Eternal Life' }, //[span_87](start_span)[span_87](end_span)
+      ],
+    },
+    {
+      step: 2,
+      title: 'Book 2 (II_2)',
+      topics: [
+        { code: 'E2-2-1', category: 'Pangangaral ng Sermon', title: "[Sermon Preaching] 6-1 Two Meanings of the 'Wife of Christ'" }, //[span_88](start_span)[span_88](end_span)
+        { code: 'E2-2-2', category: 'Pagkatao Para sa Ebanghelyo', title: '[Character for the Gospel] Sinful Nature and the Spirit' }, //[span_89](start_span)[span_89](end_span)
+        { code: 'E2-2-3', category: 'Video Sermon', title: '[Video Sermon] The Bible & God the Mother 1' }, //[span_90](start_span)[span_90](end_span)
+        { code: 'E2-2-4', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch.2' }, //[span_91](start_span)[span_91](end_span)
+        { code: 'E2-2-5', category: 'Pangangaral', title: '[Preaching Academy] Book 1 Ch.3' }, //[span_92](start_span)[span_92](end_span)
+        { code: 'E2-2-6', category: 'Pangangaral', title: '[Preaching Academy] Book 1 Ch.4' }, //[span_93](start_span)[span_93](end_span)
+      ],
+    },
+    {
+      step: 3,
+      title: 'Book 3 (II_3)',
+      topics: [
+        { code: 'E2-3-1', category: 'Pangangaral', title: '[Preaching Academy] Book 1 Ch.5' }, //[span_94](start_span)[span_94](end_span)
+        { code: 'E2-3-2', category: 'Pangangaral', title: '[Preaching Academy] Book 1 Ch.6' }, //[span_95](start_span)[span_95](end_span)
+        { code: 'E2-3-3', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch.3' }, //[span_96](start_span)[span_96](end_span)
+        { code: 'E2-3-4', category: 'Kasaysayan ng Simbahan', title: '[Church History] Religious Reformation & the Church of God' }, //[span_97](start_span)[span_97](end_span)
+        { code: 'E2-3-5', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 1-2 The Savior of Each Age and the New Name' }, //[span_98](start_span)[span_98](end_span)
+        { code: 'E2-3-6', category: 'Video Sermon', title: '[Video Sermon] Valuable Life' }, //[span_99](start_span)[span_99](end_span)
+      ],
+    },
+    {
+      step: 4,
+      title: 'Book 4 (II_4)',
+      topics: [
+        { code: 'E2-4-1', category: 'Video Sermon', title: '[Video Sermon] The Secrets of the Kingdom of Heaven and Christ' }, //[span_100](start_span)[span_100](end_span)
+        { code: 'E2-4-2', category: 'Pagkatao Para sa Ebanghelyo', title: "[Character for the Gospel] Words of God's People" }, //[span_101](start_span)[span_101](end_span)
+        { code: 'E2-4-3', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch. 1" }, //[span_102](start_span)[span_102](end_span)
+        { code: 'E2-4-4', category: 'Mga Countermeasure', title: "[Countermeasures] Jehovah's Witnesses" }, //[span_103](start_span)[span_103](end_span)
+        { code: 'E2-4-5', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 6-2 "False Insistence: The "Bride" in Rev 22:17 Indicates the Church [Saints]"' }, //[span_104](start_span)[span_104](end_span)
+        { code: 'E2-4-6', category: 'Pangangaral', title: '[Preaching Academy] Book 1 Ch.7' }, //[span_105](start_span)[span_105](end_span)
+        { code: 'E2-4-7', category: 'Pangangaral', title: '[Preaching Academy] Book 1 Ch.8' }, //[span_106](start_span)[span_106](end_span)
+        { code: 'E2-4-8', category: 'Propesiya', title: '[Prophecy] Unsealing the Secret of the Seven Thunders' }, //[span_107](start_span)[span_107](end_span)
+        { code: 'E2-4-9', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch 4' }, //[span_108](start_span)[span_108](end_span)
+        { code: 'E2-4-10', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 1-3 The Tree of Life and Christ Ahnsahnghong' }, //[span_109](start_span)[span_109](end_span)
+      ],
+    },
+    {
+      step: 5,
+      title: 'Book 5 (II_5)',
+      topics: [
+        { code: 'E2-5-1', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch. 2" }, //[span_110](start_span)[span_110](end_span)
+        { code: 'E2-5-2', category: 'Pangangaral', title: '[Preaching] What Is Preaching?' }, //[span_111](start_span)[span_111](end_span)
+        { code: 'E2-5-3', category: 'Mga Countermeasure', title: '[Countermeasures] Atheism' }, //[span_112](start_span)[span_112](end_span)
+        { code: 'E2-5-4', category: 'Pangangaral', title: '[Preaching Academy] Book 1 Ch. 9' }, //[span_113](start_span)[span_113](end_span)
+        { code: 'E2-5-5', category: 'Pangangaral', title: '[Preaching Academy] Book 1 Ch. 10' }, //[span_114](start_span)[span_114](end_span)
+        { code: 'E2-5-6', category: 'Biblia', title: '[Bible] The Existence of God and the Bible' }, //[span_115](start_span)[span_115](end_span)
+        { code: 'E2-5-7', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch. 5' }, //[span_116](start_span)[span_116](end_span)
+        { code: 'E2-5-8', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 1-4 Jerusalem Mother' }, //[span_117](start_span)[span_117](end_span)
+        { code: 'E2-5-9', category: 'Video Sermon', title: '[Video Sermon] When Israel Was Strong & When Israel Was Weak' }, //[span_118](start_span)[span_118](end_span)
+      ],
+    },
+    {
+      step: 6,
+      title: 'Book 6 (II_6)',
+      topics: [
+        { code: 'E2-6-1', category: 'Mga Countermeasure', title: '[Countermeasures] Seventh-day Adventist Church' }, //[span_119](start_span)[span_119](end_span)
+        { code: 'E2-6-2', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 6-3 False Insistence: The "Bride of the Lamb" in Rev 19:7 Indicates the Church [Saints]' }, //[span_120](start_span)[span_120](end_span)
+        { code: 'E2-6-3', category: 'Pangangaral', title: '[Preaching Academy] Book 2 Ch. 1' }, //[span_121](start_span)[span_121](end_span)
+        { code: 'E2-6-4', category: 'Pangangaral', title: '[Preaching Academy] Book 2 Ch. 2' }, //[span_122](start_span)[span_122](end_span)
+        { code: 'E2-6-5', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch. 6' }, //[span_123](start_span)[span_123](end_span)
+        { code: 'E2-6-6', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 1-5 Heavenly Family and Earthly Family' }, //[span_124](start_span)[span_124](end_span)
+        { code: 'E2-6-7', category: 'Video Sermon', title: '[Video Sermon] Heavenly Mother, the Safest Refuge' }, //[span_125](start_span)[span_125](end_span)
+        { code: 'E2-6-8', category: 'Pagkatao Para sa Ebanghelyo', title: '[Character for the Gospel] Attentive listening, Wisdom to Win Hearts' }, //[span_126](start_span)[span_126](end_span)
+        { code: 'E2-6-9', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch.3" }, //[span_127](start_span)[span_127](end_span)
+      ],
+    },
+    {
+      step: 7,
+      title: 'Book 7 (II_7)',
+      topics: [
+        { code: 'E2-7-1', category: 'Pangangaral', title: '[Preaching Academy] Book 2 Ch. 3' }, //[span_128](start_span)[span_128](end_span)
+        { code: 'E2-7-2', category: 'Pangangaral', title: '[Preaching Academy] Book 2 Ch. 4' }, //[span_129](start_span)[span_129](end_span)
+        { code: 'E2-7-3', category: 'Propesiya', title: '[Prophecy] Tree of Life & Ten Commandments' }, //[span_130](start_span)[span_130](end_span)
+        { code: 'E2-7-4', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch. 7' }, //[span_131](start_span)[span_131](end_span)
+        { code: 'E2-7-5', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 1-6 Keep the Sabbath Day Holy' }, //[span_132](start_span)[span_132](end_span)
+        { code: 'E2-7-6', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 1-7 Passover, the Way to Eternal Life' }, //[span_133](start_span)[span_133](end_span)
+        { code: 'E2-7-7', category: 'Video Sermon', title: '[Video Sermon] Let Us Discern Between Truth and Falsehood' }, //[span_134](start_span)[span_134](end_span)
+        { code: 'E2-7-8', category: 'Mga Countermeasure', title: '[Countermeasure] False Insistence: "We Should Pray in the Name of Jesus Still Now."' }, //[span_135](start_span)[span_135](end_span)
+      ],
+    },
+    {
+      step: 8,
+      title: 'Book 8 (II_8)',
+      topics: [
+        { code: 'E2-8-1', category: 'Video Sermon', title: '[Video Sermon] The Understanding That Has Been Given to Us' }, //[span_136](start_span)[span_136](end_span)
+        { code: 'E2-8-2', category: 'Pagkatao Para sa Ebanghelyo', title: '[Character for the Gospel] "I\'m Sorry," Apology' }, //[span_137](start_span)[span_137](end_span)
+        { code: 'E2-8-3', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch.4" }, //[span_138](start_span)[span_138](end_span)
+        { code: 'E2-8-4', category: 'Mga Countermeasure', title: '[Countermeasure] False Insistence: "We Cannot Believe in Christ Ahnsahnghong Because His Name Is Not Found in the Bible."' }, //[span_139](start_span)[span_139](end_span)
+        { code: 'E2-8-5', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 6-4 False Insistence: The "Us" in Ge 1:26 Refers to the Triune God' }, //[span_140](start_span)[span_140](end_span)
+        { code: 'E2-8-6', category: 'Pangangaral', title: '[Preaching Academy] Book 2 Ch. 5' }, //[span_141](start_span)[span_141](end_span)
+        { code: 'E2-8-7', category: 'Pangangaral', title: '[Preaching Academy] Book 2 Ch. 6' }, //[span_142](start_span)[span_142](end_span)
+        { code: 'E2-8-8', category: 'Kasaysayan ng Simbahan', title: '[Church History] Church History and the Authenticity of the Church of God' }, //[span_143](start_span)[span_143](end_span)
+        { code: 'E2-8-9', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch. 8' }, //[span_144](start_span)[span_144](end_span)
+        { code: 'E2-8-10', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 1-8 Cross-Reverence Is Idolatry' }, //[span_145](start_span)[span_145](end_span)
+      ],
+    },
+    {
+      step: 9,
+      title: 'Book 9 (II_9)',
+      topics: [
+        { code: 'E2-9-1', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch.5" }, //[span_146](start_span)[span_146](end_span)
+        { code: 'E2-9-2', category: 'Mga Countermeasure', title: '[Countermeasures] False Insistence: Christ Does Not Need to Appear in the Flesh for the Second Time, Because He Said, "It Is Finished"' }, //[span_147](start_span)[span_147](end_span)
+        { code: 'E2-9-3', category: 'Pangangaral', title: '[Preaching Academy] Book 2 Ch. 7' }, //[span_148](start_span)[span_148](end_span)
+        { code: 'E2-9-4', category: 'Pangangaral', title: '[Preaching Academy] Book 2 Ch. 8' }, //[span_149](start_span)[span_149](end_span)
+        { code: 'E2-9-5', category: 'Biblia', title: '[Bible] About the Bible' }, //[span_150](start_span)[span_150](end_span)
+        { code: 'E2-9-6', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch. 9' }, //[span_151](start_span)[span_151](end_span)
+        { code: 'E2-9-7', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 1-9 Be Baptized Immediately' }, //[span_152](start_span)[span_152](end_span)
+        { code: 'E2-9-8', category: 'Video Sermon', title: '[Video Sermon] The Savior & the New Name' }, //[span_153](start_span)[span_153](end_span)
+      ],
+    },
+    {
+      step: 10,
+      title: 'Book 10 (II_10)',
+      topics: [
+        { code: 'E2-10-1', category: 'Pagkatao Para sa Ebanghelyo', title: '[Character for the Gospel] Gift of God, Laughter' }, //[span_154](start_span)[span_154](end_span)
+        { code: 'E2-10-2', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch.6" }, //[span_155](start_span)[span_155](end_span)
+        { code: 'E2-10-3', category: 'Mga Countermeasure', title: '[Countermeasures] False Insistence: Christ Will Not Come in the Flesh Because He Is to Come With Glory' }, //[span_156](start_span)[span_156](end_span)
+        { code: 'E2-10-4', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 6-5 False Insistence: God Cannot Be Two Because the Bible Says God Is One' }, //[span_157](start_span)[span_157](end_span)
+        { code: 'E2-10-5', category: 'Pangangaral', title: '[Preaching Academy] Book 2 Ch. 9' }, //[span_158](start_span)[span_158](end_span)
+        { code: 'E2-10-6', category: 'Pangangaral', title: '[Preaching Academy] Book 2 Ch. 10' }, //[span_159](start_span)[span_159](end_span)
+        { code: 'E2-10-7', category: 'Propesiya', title: '[Prophecy] Prophecy of Six-Day Creation' }, //[span_160](start_span)[span_160](end_span)
+        { code: 'E2-10-8', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch. 10' }, //[span_161](start_span)[span_161](end_span)
+        { code: 'E2-10-9', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 1-10 The Bible Is Fact' }, //[span_162](start_span)[span_162](end_span)
+        { code: 'E2-10-10', category: 'Video Sermon', title: '[Video Sermon] God Will Punish the Earth' }, //[span_163](start_span)[span_163](end_span)
+      ],
+    },
+    {
+      step: 11,
+      title: 'Book 11 (II_11)',
+      topics: [
+        { code: 'E2-11-1', category: 'Pangangaral', title: '[Preaching Academy] Book 3 Ch. 1' }, //[span_164](start_span)[span_164](end_span)
+        { code: 'E2-11-2', category: 'Pangangaral', title: '[Preaching Academy] Book 3 Ch. 2' }, //[span_165](start_span)[span_165](end_span)
+        { code: 'E2-11-3', category: 'Biblia', title: '[Bible] Prayer Time of the Daily Sacrifice' }, //[span_166](start_span)[span_166](end_span)
+        { code: 'E2-11-4', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch. 11' }, //[span_167](start_span)[span_167](end_span)
+        { code: 'E2-11-5', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 2-1 Whom Does the Bible Testify About?' }, //[span_168](start_span)[span_168](end_span)
+        { code: 'E2-11-6', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 2-2 King David and Christ Ahnsahnghong' }, //[span_169](start_span)[span_169](end_span)
+        { code: 'E2-11-7', category: 'Video Sermon', title: '[Video Sermon] You Shall Have No Other Gods Before Me' }, //[span_170](start_span)[span_170](end_span)
+        { code: 'E2-11-8', category: 'Mga Countermeasure', title: '[Countermeasure] False Insistence: "Jesus Does not Come in the Flesh Because Every Eye Is to See Him."' }, //[span_171](start_span)[span_171](end_span)
+      ],
+    },
+    {
+      step: 12,
+      title: 'Book 12 (II_12)',
+      topics: [
+        { code: 'E2-12-1', category: 'Mga Countermeasure', title: '[Countermeasure] Side Effects of the Internet 1' }, //[span_172](start_span)[span_172](end_span)
+        { code: 'E2-12-2', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 6-6 False Insistence: God Cannot Come as a Man' }, //[span_173](start_span)[span_173](end_span)
+        { code: 'E2-12-3', category: 'Pangangaral', title: '[Preaching Academy] Book 3 Ch. 3' }, //[span_174](start_span)[span_174](end_span)
+        { code: 'E2-12-4', category: 'Pangangaral', title: '[Preaching Academy] Book 3 Ch. 4' }, //[span_175](start_span)[span_175](end_span)
+        { code: 'E2-12-5', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch. 12' }, //[span_176](start_span)[span_176](end_span)
+        { code: 'E2-12-6', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 2-3 God Who Built Zion' }, //[span_177](start_span)[span_177](end_span)
+        { code: 'E2-12-7', category: 'Video Sermon', title: '[Video Sermon] Judgment, Heaven or Hell' }, //[span_178](start_span)[span_178](end_span)
+        { code: 'E2-12-8', category: 'Pagkatao Para sa Ebanghelyo', title: '[Character for the Gospel] Habits, the Power to Change Myself' }, //[span_179](start_span)[span_179](end_span)
+        { code: 'E2-12-9', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch. 7" }, //[span_180](start_span)[span_180](end_span)
+      ],
+    },
+    {
+      step: 13,
+      title: 'Book 13 (II_13)',
+      topics: [
+        { code: 'E2-13-1', category: 'Pangangaral', title: '[Preaching Academy] Book 3 Ch. 5' }, //[span_181](start_span)[span_181](end_span)
+        { code: 'E2-13-2', category: 'Pangangaral', title: '[Preaching Academy] Book 3 Ch. 6' }, //[span_182](start_span)[span_182](end_span)
+        { code: 'E2-13-3', category: 'Propesiya', title: '[Prophecy] The Prophecy of Daniel 2 & 7' }, //[span_183](start_span)[span_183](end_span)
+        { code: 'E2-13-4', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch. 13' }, //[span_184](start_span)[span_184](end_span)
+        { code: 'E2-13-5', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 2-4 Heavenly Wedding Banquet' }, //[span_185](start_span)[span_185](end_span)
+        { code: 'E2-13-6', category: 'Video Sermon', title: '[Video Sermon] I Was Blind But Now I See!' }, //[span_186](start_span)[span_186](end_span)
+        { code: 'E2-13-7', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch. 8" }, //[span_187](start_span)[span_187](end_span)
+        { code: 'E2-13-8', category: 'Mga Countermeasure', title: '[Countermeasure] Side Effects of the Internet 2' }, //[span_188](start_span)[span_188](end_span)
+      ],
+    },
+    {
+      step: 14,
+      title: 'Book 14 (II_14)',
+      topics: [
+        { code: 'E2-14-1', category: 'Video Sermon', title: '[Video Sermon] The New Covenant Engraved on Our Souls' }, //[span_189](start_span)[span_189](end_span)
+        { code: 'E2-14-2', category: 'Pagkatao Para sa Ebanghelyo', title: "[Character for the Gospel] Christians' Essential Virtue, Thanksgiving" }, //[span_190](start_span)[span_190](end_span)
+        { code: 'E2-14-3', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch.9" }, //[span_191](start_span)[span_191](end_span)
+        { code: 'E2-14-4', category: 'Mga Countermeasure', title: '[Countermeasure] False Insistence: "All the Prophecies About \'A Man From the East\' or \'An Eagle From the East\' Were Fulfilled by Cyrus."' }, //[span_192](start_span)[span_192](end_span)
+        { code: 'E2-14-5', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 6-7 False Insistence: Christ Should Perform Miraculous Signs' }, //[span_193](start_span)[span_193](end_span)
+        { code: 'E2-14-6', category: 'Pangangaral', title: '[Preaching Academy] Book 3 Ch. 7' }, //[span_194](start_span)[span_194](end_span)
+        { code: 'E2-14-7', category: 'Pangangaral', title: '[Preaching Academy] Book 3 Ch. 8' }, //[span_195](start_span)[span_195](end_span)
+        { code: 'E2-14-8', category: 'Kasaysayan ng Simbahan', title: '[Church History] The Origin of Sunday Worship' }, //[span_196](start_span)[span_196](end_span)
+        { code: 'E2-14-9', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch 14' }, //[span_197](start_span)[span_197](end_span)
+        { code: 'E2-14-10', category: 'Pangangaral ng Sermon', title: "[Sermon Preaching] 2-5 The History of Abraham's Family" }, //[span_198](start_span)[span_198](end_span)
+      ],
+    },
+    {
+      step: 15,
+      title: 'Book 15 (II_15)',
+      topics: [
+        { code: 'E2-15-1', category: 'Pangangaral', title: '[Preaching Academy] Book 3 Ch. 9' }, //[span_199](start_span)[span_199](end_span)
+        { code: 'E2-15-2', category: 'Pangangaral', title: '[Preaching Academy] Book 3 Ch. 10' }, //[span_200](start_span)[span_200](end_span)
+        { code: 'E2-15-3', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch 15' }, //[span_201](start_span)[span_201](end_span)
+        { code: 'E2-15-4', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 2-6 The Prophecy of Daniel 2, 7' }, //[span_202](start_span)[span_202](end_span)
+        { code: 'E2-15-5', category: 'Video Sermon', title: '[Video Sermon] The Feast of Trumpets & Repentance' }, //[span_203](start_span)[span_203](end_span)
+        { code: 'E2-15-6', category: 'Pananampalataya', title: '[Faith] The Glory That We Will Receive In Heaven' }, //[span_204](start_span)[span_204](end_span)
+        { code: 'E2-15-7', category: 'Mga Countermeasure', title: '[Countermeasures] False Insistence: "He Does Not Need to Fulfill the 40 Years Because He Is the Eternal King"' }, //[span_205](start_span)[span_205](end_span)
+      ],
+    },
+    {
+      step: 16,
+      title: 'Book 16 (II_16)',
+      topics: [
+        { code: 'E2-16-1', category: 'Video Sermon', title: '[Video Sermon] Life Is Short & Heaven Is Eternal' }, //[span_206](start_span)[span_206](end_span)
+        { code: 'E2-16-2', category: 'Pagkatao Para sa Ebanghelyo', title: '[Character for the Gospel] Christian Etiquette' }, //[span_207](start_span)[span_207](end_span)
+        { code: 'E2-16-3', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch. 10" }, //[span_208](start_span)[span_208](end_span)
+        { code: 'E2-16-4', category: 'Mga Countermeasure', title: '[Countermeasures] False Insistence: "He Is Not the Counselor Because He Is Not With Us Forever"' }, //[span_209](start_span)[span_209](end_span)
+        { code: 'E2-16-5', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 6-8 False Insistence: They Cannot Believe in God Because They Cannot See Him' }, //[span_210](start_span)[span_210](end_span)
+        { code: 'E2-16-6', category: 'Pangangaral', title: '[Preaching Academy] Book 4 Ch. 1' }, //[span_211](start_span)[span_211](end_span)
+        { code: 'E2-16-7', category: 'Pangangaral', title: '[Preaching Academy] Book 4 Ch. 2' }, //[span_212](start_span)[span_212](end_span)
+        { code: 'E2-16-8', category: 'Propesiya', title: '[Prophecy] The Prophecy of Revelation 13' }, //[span_213](start_span)[span_213](end_span)
+        { code: 'E2-16-9', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch 16' }, //[span_214](start_span)[span_214](end_span)
+        { code: 'E2-16-10', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 2-7 The Prophecy of Revelation 13' }, //[span_215](start_span)[span_215](end_span)
+      ],
+    },
+    {
+      step: 17,
+      title: 'Book 17 (II_17)',
+      topics: [
+        { code: 'E2-17-1', category: 'Pangangaral', title: '[Preaching Academy] Book 4 Ch. 3' }, //[span_216](start_span)[span_216](end_span)
+        { code: 'E2-17-2', category: 'Pangangaral', title: '[Preaching Academy] Book 4 Ch. 4' }, //[span_217](start_span)[span_217](end_span)
+        { code: 'E2-17-3', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch 17' }, //[span_218](start_span)[span_218](end_span)
+        { code: 'E2-17-4', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 2-8 The Prophecy of Revelation 17, 18' }, //[span_219](start_span)[span_219](end_span)
+        { code: 'E2-17-5', category: 'Video Sermon', title: '[Video Sermon] The Meaning of the Day of Atonement' }, //[span_220](start_span)[span_220](end_span)
+        { code: 'E2-17-6', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch. 11" }, //[span_221](start_span)[span_221](end_span)
+        { code: 'E2-17-7', category: 'Aktibidad sa Ebanghelyo', title: "[Gospel Activity] Believer's Family Life" }, //[span_222](start_span)[span_222](end_span)
+        { code: 'E2-17-8', category: 'Mga Countermeasure', title: "[Countermeasures] False Insistence: It Is Against the Words, 'He Cannot Die Again'" }, //[span_223](start_span)[span_223](end_span)
+      ],
+    },
+    {
+      step: 18,
+      title: 'Book 18 (II_18)',
+      topics: [
+        { code: 'E2-18-1', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch. 12" }, //[span_224](start_span)[span_224](end_span)
+        { code: 'E2-18-2', category: 'Mga Countermeasure', title: "[Countermeasures] False Insistence: The 'Bride' in the Book of Revelation Indicates a Real City" }, //[span_225](start_span)[span_225](end_span)
+        { code: 'E2-18-3', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 6-9 False Insistence: The Bible Is Just a Book Written By Men' }, //[span_226](start_span)[span_226](end_span)
+        { code: 'E2-18-4', category: 'Pangangaral', title: '[Preaching Academy] Book 4 Ch. 5' }, //[span_227](start_span)[span_227](end_span)
+        { code: 'E2-18-5', category: 'Pangangaral', title: '[Preaching Academy] Book 4 Ch. 6' }, //[span_228](start_span)[span_228](end_span)
+        { code: 'E2-18-6', category: 'Propesiya', title: '[Prophecy] The Prophecy of Revelation 17, 18' }, //[span_229](start_span)[span_229](end_span)
+        { code: 'E2-18-7', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch 18' }, //[span_230](start_span)[span_230](end_span)
+        { code: 'E2-18-8', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 2-9 The Law of Tithe' }, //[span_231](start_span)[span_231](end_span)
+        { code: 'E2-18-9', category: 'Video Sermon', title: "[Video Sermon] An Instrument of God's Power, Prayer" }, //[span_232](start_span)[span_232](end_span)
+        { code: 'E2-18-10', category: 'Pagkatao Para sa Ebanghelyo', title: '[Character for the Gospel] Undefiled Saints' }, //[span_233](start_span)[span_233](end_span)
+      ],
+    },
+    {
+      step: 19,
+      title: 'Book 19 (II_19)',
+      topics: [
+        { code: 'E2-19-1', category: 'Pangangaral', title: '[Preaching Academy] Book 4 Ch. 7' }, //[span_234](start_span)[span_234](end_span)
+        { code: 'E2-19-2', category: 'Pangangaral', title: '[Preaching Academy] Book 4 Ch. 8' }, //[span_235](start_span)[span_235](end_span)
+        { code: 'E2-19-3', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch 19' }, //[span_236](start_span)[span_236](end_span)
+        { code: 'E2-19-4', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 2-10 The City of Refuge and the Earth' }, //[span_237](start_span)[span_237](end_span)
+        { code: 'E2-19-5', category: 'Video Sermon', title: '[Video Sermon] Spiritual Goal and Earnestness' }, //[span_238](start_span)[span_238](end_span)
+        { code: 'E2-19-6', category: 'Mga Countermeasure', title: '[Countermeasures] False Insistence: The Bride in the Book of Revelation Indicates Mary' }, //[span_239](start_span)[span_239](end_span)
+      ],
+    },
+    {
+      step: 20,
+      title: 'Book 20 (II_20)',
+      topics: [
+        { code: 'E2-20-1', category: 'Pagkatao Para sa Ebanghelyo', title: '[Character for the Gospel] Compliment, the Words of Encouragement' }, //[span_240](start_span)[span_240](end_span)
+        { code: 'E2-20-2', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch. 13" }, //[span_241](start_span)[span_241](end_span)
+        { code: 'E2-20-3', category: 'Mga Countermeasure', title: '[Countermeasures] False Insistence: Elohim, Who Said "Us" in Genesis 1, Refers to God and Angels' }, //[span_242](start_span)[span_242](end_span)
+        { code: 'E2-20-4', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 6-10 False Insistence: We Can Be Saved Only by Faith' }, //[span_243](start_span)[span_243](end_span)
+        { code: 'E2-20-5', category: 'Pangangaral', title: '[Preaching Academy] Book 4 Ch. 9' }, //[span_244](start_span)[span_244](end_span)
+        { code: 'E2-20-6', category: 'Pangangaral', title: '[Preaching Academy] Book 4 Ch. 10' }, //[span_245](start_span)[span_245](end_span)
+        { code: 'E2-20-7', category: 'Kasaysayan ng Simbahan', title: '[Church History] History of the Abolition of the Passover' }, //[span_246](start_span)[span_246](end_span)
+        { code: 'E2-20-8', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch 20' }, //[span_247](start_span)[span_247](end_span)
+        { code: 'E2-20-9', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 3-1 Trinity' }, //[span_248](start_span)[span_248](end_span)
+        { code: 'E2-20-10', category: 'Video Sermon', title: '[Video Sermon] The Result of Those Who Sinned Against God & Those Who Were Faithful to God' }, //[span_249](start_span)[span_249](end_span)
+      ],
+    },
+    {
+      step: 21,
+      title: 'Book 21 (II_21)',
+      topics: [
+        { code: 'E2-21-1', category: 'Pangangaral', title: '[Preaching Academy] Book 5 Ch. 1' }, //[span_250](start_span)[span_250](end_span)
+        { code: 'E2-21-2', category: 'Pangangaral', title: '[Preaching Academy] Book 5 Ch. 2' }, //[span_251](start_span)[span_251](end_span)
+        { code: 'E2-21-3', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch 21' }, //[span_252](start_span)[span_252](end_span)
+        { code: 'E2-21-4', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 3-2 The Order of Melchizedek' }, //[span_253](start_span)[span_253](end_span)
+        { code: 'E2-21-5', category: 'Video Sermon', title: '[Video Sermon] Boldness & Faith' }, //[span_254](start_span)[span_254](end_span)
+        { code: 'E2-21-6', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch. 14" }, //[span_255](start_span)[span_255](end_span)
+        { code: 'E2-21-7', category: 'Mga Countermeasure', title: '[Countermeasure] False Insistence: To Believe in God the Mother Is Against the First Commandment' }, //[span_256](start_span)[span_256](end_span)
+      ],
+    },
+    {
+      step: 22,
+      title: 'Book 22 (II_22)',
+      topics: [
+        { code: 'E2-22-1', category: 'Video Sermon', title: '[Video Sermon] The Focus of Life & Gratitude' }, //[span_257](start_span)[span_257](end_span)
+        { code: 'E2-22-2', category: 'Pagkatao Para sa Ebanghelyo', title: '[Character for the Gospel] Mindset of Gospel Workers 1' }, //[span_258](start_span)[span_258](end_span)
+        { code: 'E2-22-3', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch. 15" }, //[span_259](start_span)[span_259](end_span)
+        { code: 'E2-22-4', category: 'Mga Countermeasure', title: '[Countermeasures] False Insistence: It Was Wrong to Worship the Queen of Heaven, so It Is Wrong to Believe in God the Mother' }, //[span_260](start_span)[span_260](end_span)
+        { code: 'E2-22-5', category: 'Pangangaral ng Sermon', title: "[Sermon Preaching] 7-1 False Insistence Deeds Have Nothing to Do with Salvation Just as in the Case of the Robber on Jesus' Right Side" }, //[span_261](start_span)[span_261](end_span)
+        { code: 'E2-22-6', category: 'Pangangaral', title: '[Preaching Academy] Book 5 Ch. 3' }, //[span_262](start_span)[span_262](end_span)
+        { code: 'E2-22-7', category: 'Pangangaral', title: '[Preaching Academy] Book 5 Ch. 4' }, //[span_263](start_span)[span_263](end_span)
+        { code: 'E2-22-8', category: 'Propesiya', title: '[Prophecy] Prophecies in the Books of Daniel and Revelation and Mystery of God' }, //[span_264](start_span)[span_264](end_span)
+        { code: 'E2-22-9', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch 22' }, //[span_265](start_span)[span_265](end_span)
+        { code: 'E2-22-10', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 3-3 Mother, the Source of the Water of Life' }, //[span_266](start_span)[span_266](end_span)
+      ],
+    },
+    {
+      step: 23,
+      title: 'Book 23 (II_23)',
+      topics: [
+        { code: 'E2-23-1', category: 'Pangangaral', title: '[Preaching Academy] Book 5 Ch. 5' }, //[span_267](start_span)[span_267](end_span)
+        { code: 'E2-23-2', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch.23' }, //[span_268](start_span)[span_268](end_span)
+        { code: 'E2-23-3', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 3-4 Weeds and Wheat' }, //[span_269](start_span)[span_269](end_span)
+        { code: 'E2-23-4', category: 'Video Sermon', title: '[Video Sermon] Faith Changes the World' }, //[span_270](start_span)[span_270](end_span)
+        { code: 'E2-23-5', category: 'Mga Countermeasure', title: '[Countermeasures] False Insistence: We Can Hold the Holy Supper Anytime' }, //[span_271](start_span)[span_271](end_span)
+      ],
+    },
+    {
+      step: 24,
+      title: 'Book 24 (II_24)',
+      topics: [
+        { code: 'E2-24-1', category: 'Pangangaral', title: '[Preaching] Promoting the Church Is a Way of Preaching' }, //[span_272](start_span)[span_272](end_span)
+        { code: 'E2-24-2', category: 'Mga Countermeasure', title: '[Countermeasures] False Insistence: The Early Church Had the Holy Supper Whenever They Gathered' }, //[span_273](start_span)[span_273](end_span)
+        { code: 'E2-24-3', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 7-2 History of the Abolition of the Passover of the New Covenant' }, //[span_274](start_span)[span_274](end_span)
+        { code: 'E2-24-4', category: 'Pangangaral', title: '[Preaching Academy] Book 5 Ch. 6' }, //[span_275](start_span)[span_275](end_span)
+        { code: 'E2-24-5', category: 'Aklat ng Katotohanan', title: '[Truth Book] My Sheep Listen to My Voice Ch.24' }, //[span_276](start_span)[span_276](end_span)
+        { code: 'E2-24-6', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 3-5 The Church Bought With the Blood' }, //[span_277](start_span)[span_277](end_span)
+        { code: 'E2-24-7', category: 'Video Sermon', title: '[Video Sermon] A Man Reaps What He Sows' }, //[span_278](start_span)[span_278](end_span)
+        { code: 'E2-24-8', category: 'Pagkatao Para sa Ebanghelyo', title: '[Character for the Gospel] Mindset of Gospel Workers 2' }, //[span_279](start_span)[span_279](end_span)
+        { code: 'E2-24-9', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch. 16" }, //[span_280](start_span)[span_280](end_span)
+      ],
+    },
+    {
+      step: 25,
+      title: 'Book 25 (II_25)',
+      topics: [
+        { code: 'E2-25-1', category: 'Aklat ng Katotohanan', title: '[Truth Book] Visitors From the Angelic World ch.1' }, //[span_281](start_span)[span_281](end_span)
+        { code: 'E2-25-2', category: 'Aklat ng Katotohanan', title: '[Truth Book] Visitors From the Angelic World ch.2' }, //[span_282](start_span)[span_282](end_span)[span_283](start_span)[span_283](end_span)
+        { code: 'E2-25-3', category: 'Aklat ng Katotohanan', title: '[Truth Book] Visitors From the Angelic World ch.3' }, //[span_284](start_span)[span_284](end_span)[span_285](start_span)[span_285](end_span)
+        { code: 'E2-25-4', category: 'Aklat ng Katotohanan', title: '[Truth Book] Visitors From the Angelic World ch.4' }, //[span_286](start_span)[span_286](end_span)[span_287](start_span)[span_287](end_span)
+        { code: 'E2-25-5', category: 'Aklat ng Katotohanan', title: '[Truth Book] Visitors From the Angelic World ch.5' }, //[span_288](start_span)[span_288](end_span)[span_289](start_span)[span_289](end_span)
+        { code: 'E2-25-6', category: 'Aklat ng Katotohanan', title: '[Truth Book] Visitors From the Angelic World ch.6' }, //[span_290](start_span)[span_290](end_span)
+        { code: 'E2-25-7', category: 'Aklat ng Katotohanan', title: '[Truth Book] Visitors From the Angelic World ch.7' }, //[span_291](start_span)[span_291](end_span)
+        { code: 'E2-25-8', category: 'Pangangaral ng Sermon', title: '[Sermon Preaching] 3-6 What is the Gospel' }, //[span_292](start_span)[span_292](end_span)
+        { code: 'E2-25-9', category: 'Video Sermon', title: '[Sermon Video] When Life Feels Meaningless' }, //[span_293](start_span)[span_293](end_span)
+        { code: 'E2-25-10', category: 'Aklat ng Katotohanan', title: "[Truth Book] Mother's Wish Ch. 17" }, //[span_294](start_span)[span_294](end_span)
+        { code: 'E2-25-11', category: 'Mga Countermeasure', title: '[Countermeasures] False Insistence: 1 Corinthians 5 Has Nothing to Do With Keeping the Passover' }, //[span_295](start_span)[span_295](end_span)
+        { code: 'E2-25-12', category: 'Pangangaral', title: '[Preaching Academy] Book 5 Ch. 7' }, //[span_296](start_span)[span_296](end_span)
+        { code: 'E2-25-13', category: 'Propesiya', title: '[Prophecy] Prophecies in the Books of Daniel and Revelation, and the Mystery of God 2' }, //[span_297](start_span)[span_297](end_span)
+      ],
+    },
+  ],
 };
 
 export const NEXT_EDU_LMS_LEVEL = {
   NMSchool: 'Member 1',
   'Member 1': 'Member 2',
   'Member 2': 'Evangelist 1',
+  'Evangelist 1': 'Evangelist 2',
 };
 
 export function areAllStepsCompleted(steps, progressMap) {

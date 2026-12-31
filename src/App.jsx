@@ -7,6 +7,7 @@ import {
   Coins,
   HeartHandshake,
   RefreshCw,
+  SlidersHorizontal,
   Users,
   Zap,
 } from 'lucide-react';
@@ -20,13 +21,60 @@ import UpdateRecordsCard from './components/members/UpdateRecordsCard';
 import GroupPageSection from './components/groups/GroupPageSection';
 import PropetaBot from './components/PropetaBot';
 import MetricBreakdownModal from './components/dashboard/MetricBreakdownModal';
+import UrgentActionModal from './components/dashboard/UrgentActionModal';
+import GoalTargetsModal from './components/dashboard/GoalTargetsModal';
 import { isIncludedInAttendanceOrTithe } from './utils/dashboardMetrics';
 
-const GOALS = {
+const DEFAULT_GOALS = {
   oneXTarget: 185,
   fourXTarget: 140,
   titheTarget: 130,
 };
+
+const AUTO_BACK_SECONDS = 10;
+
+const URGENT_ELIGIBLE_TITLES = new Set([
+  'evangelist 2',
+  'evangelist 1',
+  'nmschool',
+  'new member school',
+  'none',
+  '',
+]);
+
+function getCurrentMonthKey() {
+  const now = new Date();
+  return `${now.getFullYear()}-${String(now.getMonth() + 1).padStart(2, '0')}`;
+}
+
+function loadSavedMonthGoals(monthKey) {
+  try {
+    const raw = localStorage.getItem(`webtrack_goal_targets_${monthKey}`);
+    if (!raw) return DEFAULT_GOALS;
+    const parsed = JSON.parse(raw);
+    return {
+      oneXTarget: Number(parsed?.oneXTarget) > 0 ? Number(parsed.oneXTarget) : DEFAULT_GOALS.oneXTarget,
+      fourXTarget: Number(parsed?.fourXTarget) > 0 ? Number(parsed.fourXTarget) : DEFAULT_GOALS.fourXTarget,
+      titheTarget: Number(parsed?.titheTarget) > 0 ? Number(parsed.titheTarget) : DEFAULT_GOALS.titheTarget,
+    };
+  } catch {
+    return DEFAULT_GOALS;
+  }
+}
+
+function isUrgentEligibleMember(member) {
+  if (!isIncludedInAttendanceOrTithe(member)) return false;
+
+  const groupText = `${member?.group_name || ''} ${member?.age_group || ''}`
+    .trim()
+    .toLowerCase();
+  if (groupText.includes('elementary') || groupText.includes('preschool')) {
+    return false;
+  }
+
+  const normalizedTitle = (member?.title || '').trim().toLowerCase();
+  return URGENT_ELIGIBLE_TITLES.has(normalizedTitle);
+}
 
 function ProgressRing({ value, max, color, label, sub, badge }) {
   const safeMax = max > 0 ? max : 1;
@@ -91,15 +139,37 @@ export default function App() {
   const [activeNav, setActiveNav] = useState('dashboard');
   const [membersRefreshKey, setMembersRefreshKey] = useState(0);
 
+  const monthKey = useMemo(() => getCurrentMonthKey(), []);
+  const monthLabel = useMemo(
+    () =>
+      new Date().toLocaleDateString('en-US', {
+        month: 'long',
+        year: 'numeric',
+      }),
+    []
+  );
+
+  const [goalTargets, setGoalTargets] = useState(() => loadSavedMonthGoals(monthKey));
+  const [isGoalModalOpen, setIsGoalModalOpen] = useState(false);
+
+  // Toggle for showing all members (including Elementary Preschool) with auto-back timer
+  const [showAllMembersGoals, setShowAllMembersGoals] = useState(false);
+  const [autoBackRemaining, setAutoBackRemaining] = useState(0);
+
   const [membersList, setMembersList] = useState([]);
   const [worshipCountsByMemberId, setWorshipCountsByMemberId] = useState({});
   const [titheMemberIds, setTitheMemberIds] = useState([]);
+  const [eduLmsCountsByMemberId, setEduLmsCountsByMemberId] = useState({});
   const [activeBreakdown, setActiveBreakdown] = useState(null); // '1x' | '4x' | 'tithe' | null
+  const [activeUrgentAction, setActiveUrgentAction] = useState(null); // 'attendance' | 'tithes' | 'edulms' | null
 
   const [metrics, setMetrics] = useState({
     oneXAttendees: 0,
     fourXAttendees: 0,
     titheParticipants: 0,
+    allOneXAttendees: 0,
+    allFourXAttendees: 0,
+    allTitheParticipants: 0,
     totalMembers: 0,
     groupsCount: 0,
     unitsCount: 0,
@@ -111,6 +181,48 @@ export default function App() {
   const [dataLoading, setDataLoading] = useState(false);
   const [dataError, setDataError] = useState('');
   const [pendingModulesNotice, setPendingModulesNotice] = useState(false);
+
+  useEffect(() => {
+    if (!showAllMembersGoals) {
+      setAutoBackRemaining(0);
+      return;
+    }
+
+    setAutoBackRemaining(AUTO_BACK_SECONDS);
+    const interval = setInterval(() => {
+      setAutoBackRemaining((prev) => {
+        if (prev <= 1) {
+          setShowAllMembersGoals(false);
+          return 0;
+        }
+        return prev - 1;
+      });
+    }, 1000);
+
+    return () => clearInterval(interval);
+  }, [showAllMembersGoals]);
+
+  const handleToggleAllMembersGoals = () => {
+    if (showAllMembersGoals) {
+      setShowAllMembersGoals(false);
+      setAutoBackRemaining(0);
+    } else {
+      setShowAllMembersGoals(true);
+    }
+  };
+
+  const handleSaveGoalTargets = (nextTargets) => {
+    setGoalTargets(nextTargets);
+    try {
+      localStorage.setItem(
+        `webtrack_goal_targets_${monthKey}`,
+        JSON.stringify(nextTargets)
+      );
+    } catch {
+      // Ignore storage quota errors
+    }
+    setIsGoalModalOpen(false);
+  };
 
   const loadDashboardData = useCallback(async () => {
     if (!user?.id) return;
@@ -145,7 +257,7 @@ export default function App() {
       const [
         { data: attRows, error: attError },
         { data: titheRows, error: titheError },
-        lmsRes,
+        { data: lmsRows, error: lmsError },
       ] = await Promise.all([
         supabase
           .from('attendance_records')
@@ -158,11 +270,14 @@ export default function App() {
           .eq('participated', true)
           .gte('tithe_date', monthStart)
           .lt('tithe_date', nextMonthStart),
-        supabase.from('edulms_progress').select('*', { count: 'exact', head: true }),
+        supabase
+          .from('edulms_progress')
+          .select('member_id, is_completed')
+          .eq('is_completed', true),
       ]);
 
       const hasMissingTable =
-        Boolean(attError) || Boolean(titheError) || Boolean(lmsRes?.error);
+        Boolean(attError) || Boolean(titheError) || Boolean(lmsError);
       if (hasMissingTable) {
         setPendingModulesNotice(true);
       }
@@ -183,6 +298,16 @@ export default function App() {
         });
       }
 
+      const lmsCountByMember = {};
+      if (!lmsError && lmsRows) {
+        lmsRows.forEach((row) => {
+          if (row.is_completed) {
+            lmsCountByMember[row.member_id] =
+              (lmsCountByMember[row.member_id] || 0) + 1;
+          }
+        });
+      }
+
       const groupNameById = new Map(
         (groupsData || []).map((g) => [g.id, g.name])
       );
@@ -193,6 +318,7 @@ export default function App() {
       }));
 
       const eligibleMembers = allMembers.filter(isIncludedInAttendanceOrTithe);
+      const urgentEligibleMembers = allMembers.filter(isUrgentEligibleMember);
 
       const oneXMembers = eligibleMembers.filter(
         (m) => Number(countByMember[m.id] || 0) >= 1
@@ -202,26 +328,43 @@ export default function App() {
       );
       const titheMembers = eligibleMembers.filter((m) => titheMemberSet.has(m.id));
 
+      const allOneXMembers = allMembers.filter(
+        (m) => Number(countByMember[m.id] || 0) >= 1
+      );
+      const allFourXMembers = allMembers.filter(
+        (m) => Number(countByMember[m.id] || 0) >= 4
+      );
+      const allTitheMembers = allMembers.filter((m) => titheMemberSet.has(m.id));
+
       const memberTotal = membersCount ?? allMembers.length;
-      const noWorshipCount = eligibleMembers.filter(
+      const noWorshipCount = urgentEligibleMembers.filter(
         (m) => Number(countByMember[m.id] || 0) === 0
       ).length;
-      const noTitheCount = eligibleMembers.filter((m) => !titheMemberSet.has(m.id)).length;
+      const noTitheCount = urgentEligibleMembers.filter(
+        (m) => !titheMemberSet.has(m.id)
+      ).length;
+      const noEduLmsCount = urgentEligibleMembers.filter(
+        (m) => Number(lmsCountByMember[m.id] || 0) < 3
+      ).length;
 
       setMembersList(allMembers);
       setWorshipCountsByMemberId(countByMember);
       setTitheMemberIds(Array.from(titheMemberSet));
+      setEduLmsCountsByMemberId(lmsCountByMember);
       setGroups(groupsData || []);
       setMetrics({
         oneXAttendees: oneXMembers.length,
         fourXAttendees: fourXMembers.length,
         titheParticipants: titheMembers.length,
+        allOneXAttendees: allOneXMembers.length,
+        allFourXAttendees: allFourXMembers.length,
+        allTitheParticipants: allTitheMembers.length,
         totalMembers: memberTotal,
         groupsCount: groupsCount ?? 0,
         unitsCount: unitsCount ?? 0,
         noWorshipCount,
         noTitheCount,
-        noEduLmsCount: memberTotal,
+        noEduLmsCount,
       });
     } catch (err) {
       setDataError(err?.message || 'Failed to load live dashboard data.');
@@ -272,6 +415,80 @@ export default function App() {
     }
     return map;
   }, [membersList, worshipCountsByMemberId]);
+
+  const urgentModalConfig = useMemo(() => {
+    if (!activeUrgentAction) return null;
+
+    const dayOfMonth = new Date().getDate();
+    const afterWeek1 = dayOfMonth > 7;
+    const afterWeek2 = dayOfMonth > 14;
+    const eligible = membersList.filter(isUrgentEligibleMember);
+    const titheSet = new Set(titheMemberIds);
+
+    if (activeUrgentAction === 'attendance') {
+      const list = afterWeek1
+        ? eligible.filter((m) => Number(worshipCountsByMemberId[m.id] || 0) === 0)
+        : [];
+      return {
+        actionType: 'attendance',
+        title: 'Come & Encourage',
+        sectionHeading: 'No Worship Attendance',
+        emptyNotice: !afterWeek1
+          ? 'REMINDER: The list of members who have not yet attended will be shown starting next week.'
+          : null,
+        members: list,
+      };
+    }
+
+    if (activeUrgentAction === 'tithes') {
+      const list = afterWeek2
+        ? eligible.filter((m) => !titheSet.has(m.id))
+        : [];
+      return {
+        actionType: 'tithes',
+        title: 'Return to God',
+        sectionHeading: 'No Tithes Record',
+        emptyNotice: !afterWeek2
+          ? 'REMINDER: The list of members with no tithes record will be shown starting after the 2nd week.'
+          : null,
+        members: list,
+      };
+    }
+
+    if (activeUrgentAction === 'edulms') {
+      const list = afterWeek1
+        ? eligible.filter((m) => Number(eduLmsCountsByMemberId[m.id] || 0) < 3)
+        : [];
+      return {
+        actionType: 'edulms',
+        title: 'Feed & Care',
+        sectionHeading: 'EduLMS Update',
+        emptyNotice: !afterWeek1
+          ? 'REMINDER: The list of members needing an EduLMS update will be shown starting next week.'
+          : null,
+        members: list,
+      };
+    }
+
+    return null;
+  }, [
+    activeUrgentAction,
+    membersList,
+    titheMemberIds,
+    worshipCountsByMemberId,
+    eduLmsCountsByMemberId,
+  ]);
+
+  const urgentMetaById = useMemo(() => {
+    const map = {};
+    for (const m of membersList) {
+      map[m.id] = {
+        worshipCount: Number(worshipCountsByMemberId[m.id] || 0),
+        completedTopics: Number(eduLmsCountsByMemberId[m.id] || 0),
+      };
+    }
+    return map;
+  }, [membersList, worshipCountsByMemberId, eduLmsCountsByMemberId]);
 
   if (authLoading) {
     return (
@@ -338,25 +555,25 @@ export default function App() {
 
   const urgentActions = [
     {
+      key: 'attendance',
       title: 'Come & Encourage',
       subtitle: `(No Worship Attend · ${metrics.noWorshipCount})`,
       color: '#1266D5',
       icon: Users,
-      nav: 'attendance',
     },
     {
+      key: 'tithes',
       title: 'Return to God',
       subtitle: `(No Tithes · ${metrics.noTitheCount})`,
       color: '#20A878',
       icon: HeartHandshake,
-      nav: 'tithes',
     },
     {
+      key: 'edulms',
       title: 'Feed & Care',
-      subtitle: '(EduLMS Update)',
+      subtitle: `(EduLMS Update · ${metrics.noEduLmsCount})`,
       color: '#F5A623',
       icon: BookOpen,
-      nav: 'edulms',
     },
   ];
 
@@ -478,7 +695,7 @@ export default function App() {
 
           {pendingModulesNotice && !dataError && (
             <div className="rounded-xl border border-[#F5A623]/35 bg-[#F5A623]/10 px-4 py-2.5 text-xs text-[var(--wt-text)]">
-              Live member, attendance, &amp; tithe counts connected. EduLMS progress table will populate live metrics in Phase 7.
+              Live member, attendance, &amp; tithe counts connected. Some optional progress rows may still be syncing.
             </div>
           )}
 
@@ -510,38 +727,115 @@ export default function App() {
           {/* Row 2: Monthly Goal Progress + Urgent Action */}
           <section className="grid gap-4 lg:grid-cols-12">
             <div className="rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-5 shadow-sm lg:col-span-8">
-              <div className="mb-4">
-                <h2 className="text-base font-bold text-[var(--wt-navy)] dark:text-white">
-                  Monthly Goal Progress
-                </h2>
-                <p className="text-xs text-[var(--wt-muted)]">
-                  Target goals for this month. Actual results will be updated from database.
-                </p>
+              <div className="mb-4 flex flex-wrap items-start justify-between gap-3">
+                <div>
+                  <h2 className="text-base font-bold text-[var(--wt-navy)] dark:text-white">
+                    Monthly Goal Progress
+                  </h2>
+                  <p className="text-xs text-[var(--wt-muted)]">
+                    Target goals for this month ({monthLabel}). Actual results will be updated from database.
+                  </p>
+                </div>
+
+                {/* Upper-right Auto-back Toggle + Set/Edit Button */}
+                <div className="flex flex-wrap items-center gap-2">
+                  <button
+                    type="button"
+                    role="switch"
+                    aria-checked={showAllMembersGoals}
+                    onClick={handleToggleAllMembersGoals}
+                    title="Include Elementary Preschool total counts (auto-back)"
+                    className={`inline-flex items-center gap-2 rounded-xl border px-3 py-1.5 text-xs font-semibold transition ${
+                      showAllMembersGoals
+                        ? 'border-[var(--wt-primary)] bg-[var(--wt-primary)]/10 text-[var(--wt-primary)]'
+                        : 'border-[var(--wt-border)] bg-[var(--wt-bg)] text-[var(--wt-muted)] hover:text-[var(--wt-text)]'
+                    }`}
+                  >
+                    <span
+                      className={`relative inline-flex h-4 w-7 shrink-0 items-center rounded-full transition ${
+                        showAllMembersGoals ? 'bg-[var(--wt-primary)]' : 'bg-slate-400/50'
+                      }`}
+                    >
+                      <span
+                        className={`inline-block h-3 w-3 transform rounded-full bg-white transition ${
+                          showAllMembersGoals ? 'translate-x-3.5' : 'translate-x-0.5'
+                        }`}
+                      />
+                    </span>
+                    <span>
+                      {showAllMembersGoals
+                        ? `All + Elem/Pre (${autoBackRemaining}s)`
+                        : 'All + Elem/Pre'}
+                    </span>
+                  </button>
+
+                  <button
+                    type="button"
+                    onClick={() => setIsGoalModalOpen(true)}
+                    className="inline-flex items-center gap-1.5 rounded-xl border border-[var(--wt-border)] bg-[var(--wt-bg)] px-3 py-1.5 text-xs font-semibold text-[var(--wt-navy)] transition hover:border-[var(--wt-primary)] dark:text-white"
+                  >
+                    <SlidersHorizontal className="h-3.5 w-3.5" />
+                    Set / Edit
+                  </button>
+                </div>
               </div>
 
               <div className="grid gap-3 md:grid-cols-3">
                 <ProgressRing
                   value={metrics.oneXAttendees}
-                  max={GOALS.oneXTarget}
+                  max={goalTargets.oneXTarget}
                   color="#1266D5"
                   label="1X Goal"
-                  sub={`Target: ${GOALS.oneXTarget}`}
+                  sub={`Target: ${goalTargets.oneXTarget}`}
                 />
                 <ProgressRing
                   value={metrics.fourXAttendees}
-                  max={GOALS.fourXTarget}
+                  max={goalTargets.fourXTarget}
                   color="#13B8B0"
                   label="4X Goal"
-                  sub={`Target: ${GOALS.fourXTarget}`}
+                  sub={`Target: ${goalTargets.fourXTarget}`}
                 />
                 <ProgressRing
                   value={metrics.titheParticipants}
-                  max={GOALS.titheTarget}
+                  max={goalTargets.titheTarget}
                   color="#F5A623"
                   label="Tithers Goal"
-                  sub={`Target: ${GOALS.titheTarget}`}
+                  sub={`Target: ${goalTargets.titheTarget}`}
                 />
               </div>
+
+              {showAllMembersGoals && (
+                <div className="mt-3.5 rounded-xl border border-[var(--wt-border)] bg-[var(--wt-bg)]/70 p-3">
+                  <div className="mb-2 flex items-center justify-between text-[11px]">
+                    <span className="font-bold text-[var(--wt-navy)] dark:text-white">
+                      All Members with Children
+                    </span>
+                    <span className="text-[var(--wt-muted)]">
+                      Auto-back in {autoBackRemaining}s
+                    </span>
+                  </div>
+                  <div className="grid gap-2.5 sm:grid-cols-3">
+                    <div className="rounded-lg border border-[#1266D5]/30 bg-[#1266D5]/10 px-3 py-2 text-center">
+                      <p className="text-[10px] font-bold uppercase text-[#1266D5]">1X Total</p>
+                      <p className="text-lg font-extrabold text-[#1266D5]">
+                        {metrics.allOneXAttendees}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-[#13B8B0]/30 bg-[#13B8B0]/10 px-3 py-2 text-center">
+                      <p className="text-[10px] font-bold uppercase text-[#13B8B0]">4X Total</p>
+                      <p className="text-lg font-extrabold text-[#13B8B0]">
+                        {metrics.allFourXAttendees}
+                      </p>
+                    </div>
+                    <div className="rounded-lg border border-[#F5A623]/35 bg-[#F5A623]/15 px-3 py-2 text-center">
+                      <p className="text-[10px] font-bold uppercase text-[#D48806]">Tithers Total</p>
+                      <p className="text-lg font-extrabold text-[#D48806]">
+                        {metrics.allTitheParticipants}
+                      </p>
+                    </div>
+                  </div>
+                </div>
+              )}
             </div>
 
             <div className="rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-5 shadow-sm lg:col-span-4">
@@ -558,9 +852,9 @@ export default function App() {
               </div>
 
               <div className="space-y-2.5">
-                {urgentActions.map(({ title, subtitle, color, icon: Icon, nav }) => (
+                {urgentActions.map(({ key, title, subtitle, color, icon: Icon }) => (
                   <div
-                    key={title}
+                    key={key}
                     className="flex items-center justify-between gap-3 rounded-xl border border-[var(--wt-border)] bg-[var(--wt-bg)] p-3"
                   >
                     <div className="flex min-w-0 items-center gap-2.5">
@@ -579,7 +873,7 @@ export default function App() {
                     </div>
                     <button
                       type="button"
-                      onClick={() => setActiveNav(nav)}
+                      onClick={() => setActiveUrgentAction(key)}
                       className="inline-flex shrink-0 items-center gap-1 rounded-lg px-3 py-1.5 text-xs font-semibold text-white transition hover:opacity-90"
                       style={{ backgroundColor: color }}
                     >
@@ -600,6 +894,26 @@ export default function App() {
         members={breakdownConfig?.members || []}
         metaById={breakdownMetaById}
         onClose={() => setActiveBreakdown(null)}
+      />
+
+      <UrgentActionModal
+        open={Boolean(urgentModalConfig)}
+        actionType={urgentModalConfig?.actionType || null}
+        title={urgentModalConfig?.title || ''}
+        sectionHeading={urgentModalConfig?.sectionHeading || ''}
+        emptyNotice={urgentModalConfig?.emptyNotice || null}
+        members={urgentModalConfig?.members || []}
+        metaById={urgentMetaById}
+        onClose={() => setActiveUrgentAction(null)}
+      />
+
+      <GoalTargetsModal
+        open={isGoalModalOpen}
+        monthLabel={monthLabel}
+        targets={goalTargets}
+        defaults={DEFAULT_GOALS}
+        onSave={handleSaveGoalTargets}
+        onClose={() => setIsGoalModalOpen(false)}
       />
     </AppLayout>
   );

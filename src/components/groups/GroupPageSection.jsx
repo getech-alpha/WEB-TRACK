@@ -28,10 +28,10 @@ const TITLE_RANK = {
 };
 
 const SERVICE_SLOTS = [
-  { key: 'tuesday_evening', label: '3rd' },
-  { key: 'sabbath_morning', label: 'Mor' },
-  { key: 'sabbath_afternoon', label: 'Aft' },
-  { key: 'sabbath_evening', label: 'Eve' },
+  { key: 'tuesday_evening', label: 'E', title: 'Evening (3rd Day)' },
+  { key: 'sabbath_morning', label: 'M', title: 'Morning (Sabbath)' },
+  { key: 'sabbath_afternoon', label: 'A', title: 'Afternoon (Sabbath)' },
+  { key: 'sabbath_evening', label: 'E', title: 'Evening (Sabbath)' },
 ];
 
 const GROUP_ICON_SLUGS = {
@@ -59,14 +59,15 @@ const MONTH_OPTIONS = [
   { value: 11, short: 'Dec', upper: 'DECEMBER' },
 ];
 
-function getWeekOfMonth(day) {
-  return Math.min(5, Math.ceil(day / 7));
+function getCalendarWeekOfMonth(year, month, day) {
+  const firstDow = new Date(year, month, 1).getDay(); // 0 = Sun ... 6 = Sat
+  return Math.floor((day + firstDow - 1) / 7) + 1;
 }
 
 function getMonthWeeks(year, month) {
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const totalWeeks = daysInMonth > 28 ? 5 : 4;
-  return Array.from({ length: totalWeeks }, (_, idx) => idx + 1);
+  const maxWeek = getCalendarWeekOfMonth(year, month, daysInMonth);
+  return Array.from({ length: maxWeek }, (_, idx) => idx + 1);
 }
 
 function formatWeekOrdinal(week) {
@@ -77,19 +78,17 @@ function formatWeekOrdinal(week) {
   return '5th Week';
 }
 
-function getWeekTueSatMap(year, month) {
+function getWeekTueSatMap(year, month, weeks) {
   const daysInMonth = new Date(year, month + 1, 0).getDate();
-  const map = {
-    1: { tue: null, sat: null },
-    2: { tue: null, sat: null },
-    3: { tue: null, sat: null },
-    4: { tue: null, sat: null },
-    5: { tue: null, sat: null },
-  };
+  const map = {};
+  weeks.forEach((w) => {
+    map[w] = { tue: null, sat: null };
+  });
 
   for (let day = 1; day <= daysInMonth; day += 1) {
     const dow = new Date(year, month, day).getDay();
-    const week = getWeekOfMonth(day);
+    const week = getCalendarWeekOfMonth(year, month, day);
+    if (!map[week]) continue;
     if (dow === 2 && map[week].tue === null) map[week].tue = day;
     if (dow === 6 && map[week].sat === null) map[week].sat = day;
   }
@@ -100,8 +99,8 @@ function getWeekTueSatMap(year, month) {
 function formatTueSatLabel(pair) {
   if (!pair) return '—';
   if (pair.tue !== null && pair.sat !== null) return `${pair.tue} - ${pair.sat}`;
-  if (pair.tue !== null) return `${pair.tue}`;
-  if (pair.sat !== null) return `${pair.sat}`;
+  if (pair.tue === null && pair.sat !== null) return `0 - ${pair.sat}`;
+  if (pair.tue !== null && pair.sat === null) return `${pair.tue}`;
   return '—';
 }
 
@@ -130,8 +129,8 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
   );
 
   const weekTueSatMap = useMemo(
-    () => getWeekTueSatMap(selectedYear, selectedMonth),
-    [selectedYear, selectedMonth]
+    () => getWeekTueSatMap(selectedYear, selectedMonth, monthWeeks),
+    [selectedYear, selectedMonth, monthWeeks]
   );
 
   const selectedMonthMeta = MONTH_OPTIONS[selectedMonth] || MONTH_OPTIONS[0];
@@ -139,7 +138,11 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
 
   const isCurrentCalendarMonth =
     selectedYear === initialDate.getFullYear() && selectedMonth === initialDate.getMonth();
-  const currentWeek = getWeekOfMonth(initialDate.getDate());
+  const currentWeek = getCalendarWeekOfMonth(
+    initialDate.getFullYear(),
+    initialDate.getMonth(),
+    initialDate.getDate()
+  );
   const isFollowUpWindow = isCurrentCalendarMonth && currentWeek >= 2 && currentWeek <= 5;
   const isTitheReminderWindow = isCurrentCalendarMonth && currentWeek >= 3 && currentWeek <= 5;
 
@@ -218,7 +221,7 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
 
         (attRows || []).forEach((row) => {
           const day = Number(String(row.service_date).split('-')[2] || 1);
-          const weekNum = getWeekOfMonth(day);
+          const weekNum = getCalendarWeekOfMonth(selectedYear, selectedMonth, day);
           if (!attendanceMap[row.member_id]) {
             attendanceMap[row.member_id] = { total: 0, slots: {} };
           }
@@ -288,7 +291,7 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
     () => ({
       all: members.length,
       zero: members.filter((m) => m.attendance_count === 0).length,
-      one: members.filter((m) => m.attendance_count === 1).length,
+      one: members.filter((m) => m.attendance_count >= 1).length,
       two: members.filter((m) => m.attendance_count === 2).length,
       three: members.filter((m) => m.attendance_count === 3).length,
       four: members.filter((m) => m.attendance_count >= 4).length,
@@ -303,7 +306,7 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
       case '0':
         return members.filter((m) => m.attendance_count === 0);
       case '1':
-        return members.filter((m) => m.attendance_count === 1);
+        return members.filter((m) => m.attendance_count >= 1);
       case '2':
         return members.filter((m) => m.attendance_count === 2);
       case '3':
@@ -325,7 +328,7 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
     <section className="space-y-3">
       <div className="rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] p-4 shadow-sm">
         <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex items-center gap-3">
+          <div className="flex flex-wrap items-center gap-3">
             {groupIconSrc && !iconLoadFailed ? (
               <img
                 src={groupIconSrc}
@@ -338,9 +341,34 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
                 <Users className="h-5 w-5" />
               </div>
             )}
-            <h1 className="text-lg font-bold text-[var(--wt-navy)] dark:text-white">
-              {groupName} {isOverall ? '(All Groups)' : 'Group'}
-            </h1>
+
+            <div className="flex flex-wrap items-center gap-2">
+              <h1 className="text-lg font-bold text-[var(--wt-navy)] dark:text-white">
+                {groupName} {isOverall ? '(All Groups)' : 'Group'}
+              </h1>
+
+              {/* Small Colored Summary Boxes: 1X (Blue), 4X (Green), Tithers (Yellow) */}
+              <div className="flex items-center gap-1.5">
+                <span
+                  title="Members with 1 or more attendances (1–20+)"
+                  className="inline-flex items-center rounded-md border border-sky-500/30 bg-sky-500/15 px-2 py-0.5 text-[11px] font-bold text-sky-700 dark:text-sky-300"
+                >
+                  1X - {counts.one}
+                </span>
+                <span
+                  title="Members with 4 or more attendances (4+)"
+                  className="inline-flex items-center rounded-md border border-emerald-500/30 bg-emerald-500/15 px-2 py-0.5 text-[11px] font-bold text-emerald-700 dark:text-emerald-300"
+                >
+                  4X - {counts.four}
+                </span>
+                <span
+                  title="Members with tithes"
+                  className="inline-flex items-center rounded-md border border-amber-400/40 bg-amber-400/20 px-2 py-0.5 text-[11px] font-bold text-amber-800 dark:text-amber-200"
+                >
+                  Tithers - {counts.tithes}
+                </span>
+              </div>
+            </div>
           </div>
 
           <div className="flex flex-wrap items-center gap-2">
@@ -354,10 +382,10 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
               >
                 <option value="all">All Members ({counts.all})</option>
                 <option value="0">0 Attend ({counts.zero})</option>
-                <option value="1">1 Time ({counts.one})</option>
+                <option value="1">1X+ Attend ({counts.one})</option>
                 <option value="2">2 Times ({counts.two})</option>
                 <option value="3">3 Times ({counts.three})</option>
-                <option value="4">4 Times ({counts.four})</option>
+                <option value="4">4X+ Attend ({counts.four})</option>
                 <option value="tithes">Tithes 🌾 ({counts.tithes})</option>
                 <option value="no_tithes">No Tithes ({counts.noTithes})</option>
               </select>
@@ -417,57 +445,97 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
       <div className="overflow-hidden rounded-2xl border border-[var(--wt-border)] bg-[var(--wt-card)] shadow-sm">
         <div className="overflow-x-auto">
           <table className="w-full border-collapse text-left text-xs">
-            <thead className="border-b border-[var(--wt-border)] bg-[var(--wt-bg)] text-[11px] font-semibold text-[var(--wt-muted)]">
+            <thead className="border-b-2 border-[var(--wt-navy)]/25 bg-[var(--wt-bg)] text-[11px] font-semibold text-[var(--wt-muted)] dark:border-white/20">
               <tr>
-                <th rowSpan={3} className="whitespace-nowrap border-r border-[var(--wt-border)] px-2.5 py-2">
+                <th
+                  rowSpan={4}
+                  className="whitespace-nowrap border-r-2 border-[var(--wt-navy)]/25 px-2.5 py-2 dark:border-white/20"
+                >
                   Name
                 </th>
-                <th rowSpan={3} className="whitespace-nowrap border-r border-[var(--wt-border)] px-2 py-2 text-center">
+                <th
+                  rowSpan={4}
+                  className="whitespace-nowrap border-r-2 border-[var(--wt-navy)]/25 px-2 py-2 text-center dark:border-white/20"
+                >
                   Unit
                 </th>
-                <th rowSpan={3} className="whitespace-nowrap border-r border-[var(--wt-border)] px-2 py-2">
+                <th
+                  rowSpan={4}
+                  className="whitespace-nowrap border-r-2 border-[var(--wt-navy)]/25 px-2 py-2 dark:border-white/20"
+                >
                   Title
                 </th>
                 {isOverall && (
-                  <th rowSpan={3} className="whitespace-nowrap border-r border-[var(--wt-border)] px-2 py-2">
+                  <th
+                    rowSpan={4}
+                    className="whitespace-nowrap border-r-2 border-[var(--wt-navy)]/25 px-2 py-2 dark:border-white/20"
+                  >
                     Group
                   </th>
                 )}
                 <th
                   colSpan={1 + monthWeeks.length * 4}
-                  className="border-r border-[var(--wt-border)] px-2 py-1.5 text-center text-[var(--wt-navy)] dark:text-white"
+                  className="border-r-2 border-[var(--wt-navy)]/25 px-2 py-1.5 text-center text-[var(--wt-navy)] dark:border-white/20 dark:text-white"
                 >
                   {attendanceHeaderTitle}
                 </th>
-                <th rowSpan={3} className="whitespace-nowrap px-2.5 py-2 text-center">
+                <th rowSpan={4} className="whitespace-nowrap px-2.5 py-2 text-center">
                   Tithes
                 </th>
               </tr>
+
+              {/* Week Row */}
               <tr className="border-t border-[var(--wt-border)]">
-                <th rowSpan={2} className="whitespace-nowrap border-r border-[var(--wt-border)] px-2 py-1.5 text-center">
+                <th
+                  rowSpan={3}
+                  className="whitespace-nowrap border-r-2 border-[var(--wt-navy)]/25 px-2 py-1.5 text-center dark:border-white/20"
+                >
                   Total Attend
                 </th>
                 {monthWeeks.map((week) => (
                   <th
                     key={week}
                     colSpan={4}
-                    className="whitespace-nowrap border-r border-[var(--wt-border)] px-2 py-1 text-center"
+                    className="whitespace-nowrap border-r-2 border-[var(--wt-navy)]/25 px-2 py-1 text-center dark:border-white/20"
                   >
                     {formatWeekOrdinal(week)}
                   </th>
                 ))}
               </tr>
+
+              {/* Dates Row (Tue - Sat) */}
               <tr className="border-t border-[var(--wt-border)] text-[10px] font-medium text-[var(--wt-muted)]">
                 {monthWeeks.map((week) => (
                   <th
                     key={`dates-${week}`}
                     colSpan={4}
-                    className="whitespace-nowrap border-r border-[var(--wt-border)] px-1.5 py-1 text-center"
+                    className="whitespace-nowrap border-r-2 border-[var(--wt-navy)]/25 px-1.5 py-1 text-center dark:border-white/20"
                     title="Tuesday - Saturday"
                   >
                     {formatTueSatLabel(weekTueSatMap[week])}
                   </th>
                 ))}
+              </tr>
+
+              {/* Time Slots Row: E | M | A | E */}
+              <tr className="border-t border-[var(--wt-border)] text-[10px] font-bold text-[var(--wt-navy)] dark:text-white">
+                {monthWeeks.map((week) =>
+                  SERVICE_SLOTS.map((slot, sIdx) => (
+                    <th
+                      key={`slot-${week}-${slot.key}`}
+                      title={slot.title}
+                      className={`px-1 py-1 text-center ${
+                        sIdx === 3
+                          ? 'border-r-2 border-[var(--wt-navy)]/25 dark:border-white/20'
+                          : sIdx === 0
+                          ? 'border-r border-[var(--wt-navy)]/30 dark:border-white/25'
+                          : 'border-r border-[var(--wt-border)]'
+                      }`}
+                    >
+                      {slot.label}
+                    </th>
+                  ))
+                )}
               </tr>
             </thead>
 
@@ -489,7 +557,7 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
               )}
 
               {!loading &&
-                filteredMembers.map((m) => {
+                filteredMembers.map((m, idx) => {
                   const isCompleteGreen = m.attendance_count >= 4 && m.has_tithes;
                   const isZeroRed = isFollowUpWindow && m.attendance_count === 0;
                   const needsTitheReminder = isTitheReminderWindow && !m.has_tithes;
@@ -502,21 +570,24 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
 
                   return (
                     <tr key={m.id} className={`transition hover:bg-[var(--wt-bg)]/60 ${rowBg}`}>
-                      <td className="whitespace-nowrap border-r border-[var(--wt-border)] px-2.5 py-2 font-bold text-[var(--wt-navy)] dark:text-white">
+                      <td className="whitespace-nowrap border-r-2 border-[var(--wt-navy)]/25 px-2.5 py-2 font-bold text-[var(--wt-navy)] dark:border-white/20 dark:text-white">
+                        <span className="mr-1.5 font-semibold text-[var(--wt-muted)]">
+                          {idx + 1}.
+                        </span>
                         {m.full_name}
                       </td>
-                      <td className="whitespace-nowrap border-r border-[var(--wt-border)] px-2 py-2 text-center font-semibold">
+                      <td className="whitespace-nowrap border-r-2 border-[var(--wt-navy)]/25 px-2 py-2 text-center font-semibold dark:border-white/20">
                         {m.unit_number ?? '—'}
                       </td>
-                      <td className="whitespace-nowrap border-r border-[var(--wt-border)] px-2 py-2 text-[var(--wt-muted)]">
+                      <td className="whitespace-nowrap border-r-2 border-[var(--wt-navy)]/25 px-2 py-2 text-[var(--wt-muted)] dark:border-white/20">
                         {m.title || 'NMSchool'}
                       </td>
                       {isOverall && (
-                        <td className="whitespace-nowrap border-r border-[var(--wt-border)] px-2 py-2 text-[var(--wt-muted)]">
+                        <td className="whitespace-nowrap border-r-2 border-[var(--wt-navy)]/25 px-2 py-2 text-[var(--wt-muted)] dark:border-white/20">
                           {m.group_name}
                         </td>
                       )}
-                      <td className="whitespace-nowrap border-r border-[var(--wt-border)] px-2 py-2 text-center font-bold">
+                      <td className="whitespace-nowrap border-r-2 border-[var(--wt-navy)]/25 px-2 py-2 text-center font-bold dark:border-white/20">
                         {m.attendance_count}
                       </td>
 
@@ -529,8 +600,10 @@ export default function GroupPageSection({ groupName, groups = [], refreshKey = 
                               key={`${m.id}-${week}-${slot.key}`}
                               className={`px-1 py-2 text-center text-[11px] ${
                                 sIdx === 3
-                                  ? 'border-r border-[var(--wt-border)]'
-                                  : 'border-r border-[var(--wt-border)]/40'
+                                  ? 'border-r-2 border-[var(--wt-navy)]/25 dark:border-white/20'
+                                  : sIdx === 0
+                                  ? 'border-r border-[var(--wt-navy)]/30 dark:border-white/25'
+                                  : 'border-r border-[var(--wt-border)]'
                               } ${
                                 attended
                                   ? 'bg-emerald-500/15 font-bold text-emerald-700 dark:text-emerald-300'
